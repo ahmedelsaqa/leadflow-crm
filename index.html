@@ -802,7 +802,7 @@ VIEWS.feedback=()=>{
   if(UI.fbCtx)L=L.filter(c=>c.ctx===UI.fbCtx);
   L.sort((a,b)=>d(b.at)-d(a.at));
   const ctxs=[...new Set(all.map(c=>c.ctx))];const byCtx={};all.filter(c=>!c.done).forEach(c=>byCtx[ctxLabel(c.ctx)]=(byCtx[ctxLabel(c.ctx)]||0)+1);
-  return `<div class="top"><div><h1>${esc(navL('feedback'))}</h1><div class="sub">كل الملاحظات المسجلة على الشاشات والنوافذ — لمراجعتها معاً بعد الانتهاء. استخدم زر «💬 ملاحظات» أسفل الشاشة لإضافة ملاحظة على أي شاشة أو نافذة.</div></div><button class="btn" onclick="exportComments()">⬇ تصدير (CSV)</button></div>
+  return `<div class="top"><div><h1>${esc(navL('feedback'))}</h1><div class="sub">كل الملاحظات المسجلة على الشاشات والنوافذ — لمراجعتها معاً بعد الانتهاء. استخدم زر «💬 ملاحظات» أسفل الشاشة لإضافة ملاحظة على أي شاشة أو نافذة.</div></div>${role()==='admin'?`<button class="btn pri" onclick="exportComments()">⬇ تحميل ملف إكسل بكل الملاحظات</button>`:''}</div>
   <div class="grid g4">${kpi('إجمالي الملاحظات',all.length)}${kpi('مفتوحة',all.filter(c=>!c.done).length)}${kpi('تم تنفيذها',all.filter(c=>c.done).length)}${kpi('شاشات عليها ملاحظات',ctxs.length)}</div>
   <div class="grid" style="grid-template-columns:minmax(0,2fr) minmax(260px,1fr);align-items:start;margin-top:16px">
     <div><div class="toolbar"><div class="tabs">${[['open','مفتوحة'],['done','تم'],['all','الكل']].map(([k,v])=>`<button class="${UI.fbFilter===k?'on':''}" onclick="UI.fbFilter='${k}';render()">${v}</button>`).join('')}</div>
@@ -811,7 +811,22 @@ VIEWS.feedback=()=>{
     <div class="card"><h3>الملاحظات المفتوحة حسب الشاشة</h3>${Object.keys(byCtx).length?hbars(Object.entries(byCtx).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({label:k,value:v,color:'#f59e0b'}))):'<div class="muted">لا يوجد</div>'}</div>
   </div>`;
 };
-function exportComments(){downloadCSV([['المكان','الملاحظة','الكاتب','التاريخ','الحالة'],...(S.comments||[]).map(c=>[ctxLabel(c.ctx),c.text,c.author,c.at.slice(0,16).replace('T',' '),c.done?'تم':'مفتوحة'])],'feedback.csv')}
+function exportComments(){
+  if(role()!=='admin')return toast('تصدير الملاحظات متاح لمدير النظام فقط');
+  const all=(S.comments||[]).slice().sort((x,y)=>ctxLabel(x.ctx).localeCompare(ctxLabel(y.ctx),'ar')||d(x.at)-d(y.at));
+  if(!all.length)return toast('لا توجد ملاحظات للتصدير بعد');
+  const who=n=>{const a=S.agents.find(x=>x.name===n);return a?roleL(a.role):''};
+  const rows=[['#','المكان (الشاشة / النافذة)','الملاحظة','الكاتب','الصلاحية','التاريخ','الحالة','الرد / القرار']];
+  all.forEach((c,i)=>rows.push([i+1,ctxLabel(c.ctx),c.text,c.author,who(c.author),new Date(c.at).toLocaleString(LOC,{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}),c.done?'تم':'مفتوحة','']));
+  const by={};all.forEach(c=>{const k=ctxLabel(c.ctx);by[k]=by[k]||{o:0,d:0};c.done?by[k].d++:by[k].o++});
+  const sum=[['المكان','مفتوحة','تم','الإجمالي'],...Object.entries(by).map(([k,v])=>[k,v.o,v.d,v.o+v.d]),['الإجمالي',all.filter(c=>!c.done).length,all.filter(c=>c.done).length,all.length]];
+  const stamp=new Date().toISOString().slice(0,10);
+  if(!window.XLSX){downloadCSV(rows,`ملاحظات_التطوير_${stamp}.csv`);return toast('تعذر تحميل مكتبة الإكسل — تم التصدير بصيغة CSV')}
+  const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
+  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:5},{wch:30},{wch:60},{wch:18},{wch:14},{wch:18},{wch:10},{wch:40}];ws['!autofilter']={ref:ws['!ref']};
+  const ws2=XLSX.utils.aoa_to_sheet(sum);ws2['!cols']=[{wch:34},{wch:10},{wch:10},{wch:10}];
+  XLSX.utils.book_append_sheet(wb,ws,'الملاحظات');XLSX.utils.book_append_sheet(wb,ws2,'ملخص حسب الشاشة');
+  XLSX.writeFile(wb,`ملاحظات_التطوير_${LS().brand}_${stamp}.xlsx`);toast(`تم تحميل ملف إكسل بـ ${all.length} ملاحظة`)}
 
 /* ================= النوافذ واللوحات الجانبية ================= */
 function openDrawer(h,key){$('#drawer').innerHTML=h;$('#drawer').classList.add('show');$('#ov').classList.add('show');CTX.drawer=key;updateFab()}
