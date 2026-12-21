@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام إدارة العملاء (نموذج أولي)</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+:root{
+  --bg:#f5f6fa;--panel:#fff;--ink:#1d2433;--muted:#6b7385;--line:#e6e8ef;
+  --accent:#4f46e5;--accent-soft:#eef0ff;--side:#151a2d;--side-ink:#aab2c8;
+  --green:#16a34a;--red:#dc2626;--amber:#d97706;--radius:12px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Tahoma,"Cairo",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;display:flex;height:100vh;overflow:hidden}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:100%}
+input[type=number],input[type=date],input[type=email],.ltr{direction:ltr;text-align:right}
+input[type=color]{padding:2px;width:40px;height:36px;flex-shrink:0}
+input[type=checkbox]{width:auto}
+textarea{resize:vertical;min-height:60px}
+label{font-size:12px;color:var(--muted);display:block;margin:10px 0 4px}
+aside{width:236px;background:var(--side);color:var(--side-ink);display:flex;flex-direction:column;padding:18px 12px;flex-shrink:0;overflow:auto}
+.brand{color:#fff;font-weight:700;font-size:19px;padding:4px 10px 18px;display:flex;align-items:center;gap:8px}
+.brand i{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#6366f1,#22d3ee);display:inline-block;flex-shrink:0}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:var(--side-ink);text-decoration:none;margin-bottom:2px;cursor:pointer}
+.nav a:hover{background:#1f2640;color:#fff}
+.nav a.on{background:#262f52;color:#fff}
+.nav a .nb{margin-inline-start:auto;background:#f59e0b;color:#111;border-radius:999px;font-size:11px;padding:0 7px;font-weight:700}
+.nav .sec{font-size:11.5px;padding:14px 12px 6px;color:#646d88}
+.side-foot{margin-top:auto;font-size:12px;padding:10px}
+.side-foot select{background:#1f2640;color:#fff;border-color:#2c3555}
+main{flex:1;overflow:auto;padding:24px 28px 90px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px;flex-wrap:wrap}
+h1{font-size:22px;margin:0}
+.sub{color:var(--muted);font-size:13px;margin-top:2px}
+.btn{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:8px;color:var(--ink);white-space:nowrap}
+.btn:hover{border-color:#c9cde0}
+.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.pri:hover{background:#4338ca}
+.btn.sm{padding:4px 10px;font-size:12px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--accent)}
+.btn.good{background:#ecfdf3;color:var(--green);border-color:#bbf7d0}
+.btn.bad{background:#fef2f2;color:var(--red);border-color:#fecaca}
+.ib{border:1px solid var(--line);background:#fff;border-radius:7px;width:32px;height:34px;flex-shrink:0;color:var(--muted)}
+.ib:hover{color:var(--ink);border-color:#c9cde0}
+.ib.del:hover{color:var(--red);border-color:#fecaca}
+.ib:disabled{opacity:.35;cursor:default}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.card h3{margin:0 0 14px;font-size:14px;font-weight:600}
+.kpi .v{font-size:26px;font-weight:700;margin-top:6px}
+.kpi .l{color:var(--muted);font-size:12.5px}
+.kpi .d{font-size:12px;margin-top:4px;color:var(--muted)}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;color:var(--muted);text-align:start;font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line);background:#fafbfd;position:sticky;top:0}
+td{padding:10px 12px;border-bottom:1px solid var(--line)}
+tr.click:hover td{background:#f8f9ff;cursor:pointer}
+.tbl{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:auto;max-height:calc(100vh - 230px)}
+.num{text-align:end;font-variant-numeric:tabular-nums}
+.mob{direction:ltr;unicode-bidi:embed;display:inline-block}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.muted{color:var(--muted)}
+.tabs{display:flex;gap:4px;background:#eceef5;padding:4px;border-radius:10px;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;padding:6px 12px;border-radius:7px;color:var(--muted)}
+.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px #0001}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.toolbar input,.toolbar select{width:auto;min-width:170px}
+.bar{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px}
+.bar .lb{width:150px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .tr{flex:1;background:#f0f1f6;border-radius:6px;height:20px;overflow:hidden}
+.bar .fl{height:100%;border-radius:6px}
+.bar .vl{width:80px;text-align:end;font-variant-numeric:tabular-nums;color:var(--muted)}
+.funnel .st{display:flex;align-items:center;gap:12px;margin:6px 0}
+.funnel .fb{height:34px;border-radius:8px;background:linear-gradient(270deg,#6366f1,#818cf8);color:#fff;display:flex;align-items:center;padding:0 12px;font-weight:600;font-size:13px;min-width:60px}
+.funnel .pc{color:var(--muted);font-size:12px}
+.cols{display:flex;align-items:flex-end;gap:14px;height:180px;padding-top:10px;border-bottom:1px solid var(--line)}
+.cols .c{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.cols .pair{display:flex;gap:3px;align-items:flex-end;height:100%;width:100%;justify-content:center}
+.cols .pair div{width:40%;max-width:26px;border-radius:4px 4px 0 0}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;background:var(--c);vertical-align:-1px}
+.kanban{display:flex;gap:12px;overflow-x:auto;padding-bottom:12px;align-items:flex-start}
+.kcol{min-width:225px;width:225px;background:#eceef5;border-radius:var(--radius);padding:10px;flex-shrink:0;max-height:calc(100vh - 200px);overflow:auto}
+.kcol h4{margin:2px 4px 10px;font-size:12.5px;display:flex;justify-content:space-between;align-items:center}
+.kcard{background:#fff;border-radius:9px;padding:10px 12px;margin-bottom:8px;border:1px solid var(--line);cursor:pointer;border-inline-start:3px solid var(--c)}
+.kcard:hover{box-shadow:0 2px 8px #0000000f}
+.kcard .n{font-weight:600}
+.kcard .m{font-size:12px;color:var(--muted);margin-top:3px}
+.ov{position:fixed;inset:0;background:#0f172a55;display:none;z-index:20}
+.ov.show{display:block}
+.drawer{position:fixed;top:0;left:0;height:100vh;width:490px;max-width:100vw;background:#fff;z-index:21;transform:translateX(-100%);transition:.2s;overflow:auto;box-shadow:10px 0 30px #0002}
+.drawer.show{transform:none}
+.dh{padding:20px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;position:sticky;top:0;background:#fff;z-index:1}
+.db{padding:18px 22px 90px}
+.sect{margin-bottom:22px}
+.sect h4{margin:0 0 8px;font-size:12.5px;color:var(--muted)}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:6px 10px;font-size:13px}
+.kv div:nth-child(odd){color:var(--muted)}
+.tl{border-inline-start:2px solid var(--line);margin-inline-start:6px;padding-inline-start:14px}
+.tl .it{position:relative;margin-bottom:12px;font-size:13px}
+.tl .it::before{content:"";position:absolute;inset-inline-start:-20px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--c,#c7cbe0)}
+.tl .t{font-size:11.5px;color:var(--muted)}
+.modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:14px;width:600px;max-width:94vw;max-height:90vh;overflow:auto;z-index:22;display:none;box-shadow:0 20px 50px #0003}
+.modal.wide{width:820px}
+.modal.show{display:block}
+.mh{padding:18px 22px;border-bottom:1px solid var(--line);font-weight:600;font-size:16px;display:flex;justify-content:space-between}
+.mb{padding:8px 22px 18px}
+.mf{padding:14px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;align-items:center}
+.x{border:0;background:transparent;font-size:20px;color:var(--muted);line-height:1}
+.drop{border:2px dashed #c9cde0;border-radius:12px;padding:26px;text-align:center;color:var(--muted);margin-top:10px}
+.note{background:var(--accent-soft);color:#3730a3;border-radius:8px;padding:10px 12px;font-size:12.5px;margin-top:10px}
+.warn{background:#fff7ed;color:#9a3412}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 18px;border-radius:10px;z-index:60;font-size:13px;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1}
+.switch{position:relative;width:38px;height:22px;background:#d1d5e2;border-radius:999px;border:0;flex-shrink:0;direction:ltr}
+.switch.on{background:var(--green)}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.switch.on::after{left:19px}
+.av{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;flex-shrink:0}
+.camp-meta{display:flex;gap:18px;margin-top:12px;font-size:12px;color:var(--muted)}
+.camp-meta b{display:block;font-size:17px;color:var(--ink)}
+.pill-row{display:flex;flex-wrap:wrap;gap:6px}
+.le{display:flex;gap:6px;align-items:center;margin:6px 0}
+.le input:not([type=color]),.le select{flex:1;min-width:0}
+.le .cnt{font-size:11px;color:var(--muted);width:58px;flex-shrink:0;text-align:center}
+.lists-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:16px;align-items:start}
+.card .desc{font-size:12px;color:var(--muted);margin:-8px 0 10px}
+.g2f{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+/* org chart */
+.org-node{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0;max-width:620px;border-inline-start:4px solid var(--c)}
+.org-node .who{flex:1;min-width:0}
+.org-node .who b{display:block}
+.org-node .meta{font-size:12px;color:var(--muted)}
+.org-kids{margin-inline-start:26px;padding-inline-start:18px;border-inline-start:2px dashed #cfd3e3}
+.tree{overflow:auto;padding:8px 0 24px;display:flex;justify-content:safe center;align-items:flex-start}
+.zoombar{display:flex;gap:4px;align-items:center}
+.tree ul{display:flex;justify-content:center;position:relative;margin:0;padding:20px 0 0}
+.tree>ul{padding-top:0;min-width:max-content;margin:0;flex-shrink:0}
+.tree li{list-style:none;position:relative;padding:20px 4px 0;display:flex;flex-direction:column;align-items:center}
+.tree li::before,.tree li::after{content:"";position:absolute;top:0;width:50%;height:0;border-top:2px solid #c5cadb}
+.tree li::before{left:0}.tree li::after{right:0}
+.tree li:first-child::after,.tree li:last-child::before,.tree>ul>li::before,.tree>ul>li::after{display:none}
+.tree ul ul::before{content:"";position:absolute;top:0;left:50%;height:20px;border-left:2px solid #c5cadb}
+.tree .oc{position:relative;width:132px;background:#fff;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:12px 10px 10px;text-align:center;box-shadow:0 2px 6px #0000000a;cursor:pointer}
+.tree .oc:hover{box-shadow:0 6px 18px #0000001a}
+.tree .oc::before{content:"";position:absolute;top:-24px;left:50%;height:20px;border-left:2px solid #c5cadb}
+.tree>ul>li>.oc::before{display:none}
+.tree .oc .av{width:40px;height:40px;font-size:13px;margin-bottom:6px}
+.tree .oc b{display:block;font-size:13.5px}
+.tree .oc .t{font-size:11.5px;color:var(--muted);margin-top:2px}
+.tree .oc .add{position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);border-radius:999px;padding:0 9px;z-index:1}
+.mx{font-size:13px}
+.mx th,.mx td{text-align:center;padding:7px 8px}
+.mx th:first-child,.mx td:first-child{text-align:start}
+.mx input{width:17px;height:17px}
+/* comments */
+.fab{position:fixed;bottom:20px;left:20px;z-index:50;background:#f59e0b;color:#111;border:0;border-radius:999px;padding:11px 16px;font-weight:700;box-shadow:0 6px 20px #0003;display:flex;gap:8px;align-items:center}
+.fab .c{background:#111;color:#fff;border-radius:999px;font-size:11px;padding:1px 8px}
+.cpanel{position:fixed;bottom:76px;left:20px;width:370px;max-width:92vw;max-height:72vh;overflow:auto;z-index:50;background:#fff;border-radius:14px;box-shadow:0 20px 50px #0004;border:1px solid var(--line);display:none}
+.cpanel.show{display:block}
+.cpanel .ch{padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fffbeb}
+.cpanel .cb{padding:10px 16px 16px}
+.cmt{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:13px}
+.cmt.done{opacity:.55}
+.cmt.done .tx{text-decoration:line-through}
+.cmt .mt{font-size:11.5px;color:var(--muted);margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="brand"><i></i><span id="brand"></span></div>
+  <nav class="nav" id="nav"></nav>
+  <div class="side-foot">
+    <label style="color:#8890a8">الدخول باسم</label>
+    <select id="role" onchange="setUser(this.value)"></select>
+    <div style="margin-top:12px"><a style="color:#8890a8;cursor:pointer;font-size:12px" onclick="resetDemo()">↺ استعادة البيانات التجريبية</a></div>
+  </div>
+</aside>
+<main id="main"></main>
+
+<div class="ov" id="ov" onclick="closeAll()"></div>
+<div class="drawer" id="drawer"></div>
+<div class="modal" id="modal"></div>
+<button class="fab" id="fab" onclick="toggleComments()"></button>
+<div class="cpanel" id="cpanel"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= الثوابت ================= */
+const KEY='leadflow_crm_ar_v3';
+const AVC=['#6366f1','#0ea5e9','#f59e0b','#10b981','#ec4899','#8b5cf6','#ef4444','#14b8a6'];
+const E_NEW='new',E_OK='ok',E_NO='no';
+const ROLES={start:'بداية الطلب',open:'مفتوح',rejected:'مرفوض',won:'ناجح (موافقة)',settled:'نهائي (تم الصرف)'};
+const EFFECTS={positive:'إيجابي',none:'محايد',negative:'سلبي — يجعل العميل غير مؤهل'};
+const SYS_ROLES=['admin','supervisor','agent','staff'];
+const ROLE_COLOR={admin:'#4f46e5',supervisor:'#0d9488',agent:'#0ea5e9',staff:'#d97706'};
+const NAV=[
+  ['sec','sec_ws'],['dashboard','📊'],['leads','👥'],['applications','📁'],
+  ['sec','sec_setup'],['campaigns','📣'],['routing','🧑‍💼'],['org','🧭'],['programs','🏦'],['lists','⚙️'],['perms','🔐'],
+  ['sec','sec_admin'],['finance','💰'],['reports','📈'],['feedback','💬']
+];
+/* ---- الصلاحيات: الصفحات والحقول والأعمدة ---- */
+const PAGE_KEYS=()=>NAV.filter(n=>n[0]!=='sec'&&n[0]!=='perms'&&n[0]!=='dashboard').map(n=>n[0]);
+const FIELDS=[['lead.mobile','موبايل العميل (يظهر مخفياً جزئياً)'],['lead.salary','راتب العميل'],['lead.source','مصدر العميل'],['app.amount','مبالغ الطلبات والتمويل'],['emp.salary','رواتب الموظفين والسلف'],['emp.contact','بيانات تواصل الموظفين'],['camp.budget','ميزانية الحملات والتكلفة'],['fin.balance','الرصيد النقدي في لوحة المتابعة']];
+const DEFAULT_PERMS=()=>({
+  pages:{supervisor:['leads','applications','campaigns','routing','org','programs','reports','feedback'],agent:['leads','org','feedback'],staff:['finance','reports','org','feedback']},
+  fields:{supervisor:['emp.salary','fin.balance'],agent:['emp.salary','emp.contact','camp.budget','fin.balance'],staff:[]},
+  cols:{}
+});
+const allowedViews=r=>r==='admin'?null:['dashboard',...((S.perms.pages[r])||[])];
+const canSee=f=>role()==='admin'||!(S.perms.fields[role()]||[]).includes(f);
+const maskMob=m=>{m=String(m||'');return m.length>4?'•••••'+m.slice(-3):m};
+const leadMob=l=>mob(canSee('lead.mobile')?l?.mobile:maskMob(l?.mobile));
+const amt=n=>canSee('app.amount')?money(n):'•••';
+const DEFAULT_LISTS=()=>({
+  brand:'ليد فلو',
+  nav:{sec_ws:'مساحة العمل',dashboard:'لوحة المتابعة',leads:'العملاء المحتملون',applications:'الطلبات',sec_setup:'الإعدادات',campaigns:'الحملات',routing:'الفريق والتوزيع',org:'الهيكل التنظيمي',programs:'البرامج التمويلية',lists:'إعدادات القوائم',perms:'الصلاحيات والعرض',sec_admin:'الإدارة',finance:'الحسابات',reports:'التقارير والتحليلات',feedback:'ملاحظات التطوير'},
+  sysRoles:{admin:'مدير النظام',supervisor:'مشرف',agent:'مندوب مبيعات',staff:'موظف إداري'},
+  statuses:[
+    {id:'s1',name:'استلام الملف',color:'#64748b',role:'start'},{id:'s2',name:'على النظام',color:'#2563eb',role:'open'},
+    {id:'s3',name:'قيد الانتظار',color:'#d97706',role:'open'},{id:'s4',name:'مرفوض',color:'#dc2626',role:'rejected'},
+    {id:'s5',name:'تحت التحري',color:'#7c3aed',role:'open'},{id:'s6',name:'بانتظار مستندات',color:'#ea580c',role:'open'},
+    {id:'s7',name:'موافقة',color:'#16a34a',role:'won'},{id:'s8',name:'تم التوقيع',color:'#0d9488',role:'won'},
+    {id:'s9',name:'تم الصرف',color:'#065f46',role:'settled'}],
+  outcomes:[
+    {id:'o1',name:'مهتم',effect:'positive'},{id:'o2',name:'غير مهتم',effect:'negative'},{id:'o3',name:'لا يرد',effect:'none'},
+    {id:'o4',name:'معاودة الاتصال لاحقاً',effect:'none'},{id:'o5',name:'رقم خاطئ',effect:'negative'},{id:'o6',name:'مستندات ناقصة',effect:'positive'}],
+  elig:{new:'جديد',ok:'مؤهل',no:'غير مؤهل'},
+  manualSources:['زيارة للمكتب','استفسار هاتفي','ترشيح مباشر','ملف إكسل: قائمة شريك'],
+  channels:['إعلانات فيسبوك','إعلانات جوجل','إنستجرام','تيك توك','رسائل SMS','ترشيحات العملاء','معرض / فعالية'],
+  campStatuses:['نشطة','متوقفة','منتهية'],
+  jobTitles:['مدير الفرع','مشرف مبيعات','مندوب أول','مندوب مبيعات','محاسب'],
+  departments:['الإدارة','المبيعات','الحسابات','العمليات'],
+  finTypes:{in:'وارد نقدي',out:'منصرف نقدي',advance:'سلفة من الراتب',repay:'سداد سلفة'},
+  finCats:{in:['عمولة','حافز من البنك','إيرادات أخرى'],out:['رواتب','إيجار','مرافق (كهرباء وإنترنت)','تسويق','مواصلات','أدوات مكتبية','أخرى'],advance:['سلفة راتب'],repay:['خصم من الراتب','سداد نقدي']}
+});
+/* أسماء أماكن التعليق */
+const CTX_LABELS={'m:addLead':'نافذة: إضافة عميل','m:editLead':'نافذة: تعديل عميل','m:upload':'نافذة: رفع ملف إكسل','m:campaign':'نافذة: الحملة','m:agent':'نافذة: بيانات الموظف','m:program':'نافذة: البرنامج','m:fin':'نافذة: حركة مالية','m:payroll':'نافذة: صرف الرواتب','m:mapPicker':'نافذة: عملاء بانتظار الربط','m:cols':'نافذة: أعمدة الجدول','d:lead':'لوحة: ملف العميل','d:app':'لوحة: ملف الطلب'};
+
+/* ================= أدوات مساعدة ================= */
+const $=s=>document.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LOC='ar-EG-u-nu-latn';
+const money=n=>Math.round(n||0).toLocaleString('en')+' ج.م';
+const kfmt=n=>{const a=Math.abs(n),s=n<0?'−':'';return s+(a>=1e6?(a/1e6).toFixed(1)+' مليون':a>=1e3?(a/1e3).toFixed(0)+' ألف':String(Math.round(a)))};
+const d=s=>new Date(s);
+const fdate=s=>s?d(s).toLocaleDateString(LOC,{day:'numeric',month:'short'}):'—';
+const fdt=s=>s?d(s).toLocaleString(LOC,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
+const daysAgo=n=>new Date(Date.now()-n*864e5).toISOString();
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const byId=(arr,id)=>arr.find(x=>x.id===id);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const mob=m=>`<span class="mob">${esc(m)}</span>`;
+const monthKey=(dt=new Date())=>dt.getFullYear()+'-'+(dt.getMonth()+1);
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
+function badge(txt,c){return `<span class="badge" style="background:${c}18;color:${c}">${esc(txt)}</span>`}
+function avatar(name,i){const ini=String(name).split(' ').map(w=>w[0]).slice(0,2).join(' ');return `<span class="av" style="background:${AVC[i%AVC.length]}">${esc(ini)}</span>`}
+function normMobile(v){let s=String(v??'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'');if(s.startsWith('0020'))s=s.slice(4);if(s.startsWith('20')&&s.length===12)s=s.slice(2);if(s.length===10&&s.startsWith('1'))s='0'+s;return s}
+const validMobile=s=>/^\d{8,15}$/.test(s);
+const days=n=>`${n} ${n>=3&&n<=10?'أيام':'يوم'}`;
+function arrMove(a,i,dir){const j=i+dir;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]]}
+
+/* ---- القوائم القابلة للتعديل ---- */
+const LS=()=>S.lists;
+const ST=()=>S.lists.statuses;
+const stById=id=>ST().find(s=>s.id===id);
+const stName=id=>stById(id)?.name||'—';
+const stColor=id=>stById(id)?.color||'#94a3b8';
+const stRole=id=>stById(id)?.role;
+const isWon=id=>['won','settled'].includes(stRole(id));
+const isSettled=id=>stRole(id)==='settled';
+const isRej=id=>stRole(id)==='rejected';
+const startStatus=()=>ST().find(s=>s.role==='start')||ST()[0];
+const statBadge=id=>badge(stName(id),stColor(id));
+const OC=()=>S.lists.outcomes;
+const ocName=id=>byId(OC(),id)?.name||'(محذوفة)';
+const ocEffect=id=>byId(OC(),id)?.effect;
+const eligLabel=c=>S.lists.elig[c]||c;
+const eligBadge=e=>badge(eligLabel(e),e===E_OK?'#16a34a':e===E_NO?'#dc2626':'#64748b');
+const FT=k=>S.lists.finTypes[k];
+const navL=k=>S.lists.nav[k]||k;
+const roleL=r=>S.lists.sysRoles[r]||r;
+const roleBadge=r=>badge(roleL(r),ROLE_COLOR[r]||'#64748b');
+
+/* ================= البيانات ================= */
+let S=load()||seed();
+let UI={view:'dashboard',userId:'e0',leadTab:'all',q:'',src:'',agent:'',finType:'',appMode:'board',fbFilter:'open',fbCtx:''};
+let CTX={modal:null,drawer:null},CP_OPEN=false;
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s){s.perms=s.perms||DEFAULT_PERMS();s.lists.nav.perms=s.lists.nav.perms||'الصلاحيات والعرض'}return s}catch{return null}}
+function resetDemo(){if(confirm('استعادة البيانات التجريبية؟ سيتم حذف أي تعديلات (الملاحظات المضافة ستبقى كما هي).')){const c=S.comments||[];S=seed();S.comments=c;save();UI.userId='e0';render();toast('تمت استعادة البيانات التجريبية')}}
+
+function seed(){
+  const lists=DEFAULT_LISTS();
+  const first=['أحمد','محمد','محمود','عمر','يوسف','كريم','مصطفى','حسن','علي','طارق','سارة','نور','مريم','هنا','ياسمين','سلمى','آية','دينا','رنا','ليلى','خالد','عمرو','حسام','شريف','منى'];
+  const last=['حسن','إبراهيم','محمود','السيد','عبد الرحمن','فتحي','مصطفى','صالح','كمال','نبيل','فاروق','عادل','جمال','سمير','شوقي'];
+  const P=(id,name,title,role,dept,salary,managerId,available)=>({id,name,title,role,dept,salary,managerId,available,mobile:'01'+String(ri(000000000,299999999)).padStart(9,'0'),email:'',hireDate:daysAgo(ri(90,1200)).slice(0,10),notes:''});
+  const agents=[
+    P('e0','خالد عبد الله','مدير الفرع','admin','الإدارة',35000,null,false),
+    P('e1','منى رشاد','مشرف مبيعات','supervisor','المبيعات',20000,'e0',false),
+    P('e2','طارق حلمي','مشرف مبيعات','supervisor','المبيعات',20000,'e0',false),
+    P('e3','سامح نصر','محاسب','staff','الحسابات',12000,'e0',false),
+    P('a0','نادية فوزي','مندوب أول','agent','المبيعات',14000,'e1',true),
+    P('a1','هاني سعد','مندوب مبيعات','agent','المبيعات',10000,'e1',true),
+    P('a2','ريم أشرف','مندوب مبيعات','agent','المبيعات',10000,'e1',true),
+    P('a3','وليد منير','مندوب مبيعات','agent','المبيعات',9500,'e2',true),
+    P('a4','إسراء تامر','مندوب مبيعات','agent','المبيعات',9000,'e2',false),
+    P('a5','باسم عز','مندوب أول','agent','المبيعات',13000,'e2',true)];
+  const sales=agents.filter(a=>a.role==='agent');
+  const campaigns=[
+    {id:'c1',name:'قروض شخصية — رمضان',channel:'إعلانات فيسبوك',start:daysAgo(58),end:daysAgo(20),budget:45000,status:'منتهية'},
+    {id:'c2',name:'موظفو الحكومة — تحويل راتب',channel:'رسائل SMS',start:daysAgo(40),end:daysAgo(-10),budget:18000,status:'نشطة'},
+    {id:'c3',name:'تمويل سيارات — الربع الرابع',channel:'إعلانات جوجل',start:daysAgo(30),end:daysAgo(-20),budget:60000,status:'نشطة'},
+    {id:'c4',name:'حملة الترشيحات',channel:'ترشيحات العملاء',start:daysAgo(25),end:daysAgo(-35),budget:8000,status:'نشطة'}];
+  const programs=[
+    {id:'p1',name:'قرض شخصي — بتحويل الراتب',bank:'البنك أ',minSalary:6000,maxAmount:500000,rate:'21.5%'},
+    {id:'p2',name:'قرض شخصي — بدون تحويل راتب',bank:'البنك ب',minSalary:8000,maxAmount:350000,rate:'24%'},
+    {id:'p3',name:'تمويل سيارات',bank:'البنك ج',minSalary:10000,maxAmount:1500000,rate:'19%'},
+    {id:'p4',name:'تمويل عقاري — البداية',bank:'البنك أ',minSalary:15000,maxAmount:3000000,rate:'17.5%'},
+    {id:'p5',name:'قرض مشروعات صغيرة',bank:'البنك د',minSalary:0,maxAmount:250000,rate:'26%'}];
+  const srcs=[['c1','إعلانات فيسبوك'],['c2','رسائل SMS'],['c3','إعلانات جوجل'],['c4','ترشيحات العملاء'],[null,'زيارة للمكتب'],[null,'ملف إكسل: قائمة شريك']];
+  const OCS=lists.outcomes;
+  const leads=[],apps=[];const used=new Set();
+  for(let i=0;i<150;i++){
+    const [cid,src]=rnd(srcs);const age=ri(0,55);let m;do{m='01'+rnd(['0','1','2','5'])+String(ri(10000000,99999999))}while(used.has(m));used.add(m);
+    const ag=Math.random()<.93?rnd(sales).id:null;
+    const L={id:uid(),name:rnd(first)+' '+rnd(last),mobile:m,source:src,campaignId:cid,agentId:ag,eligibility:E_NEW,salary:ri(4,40)*1000,calls:[],createdAt:daysAgo(age)};
+    if(ag&&age>1){
+      const n=ri(1,3);for(let k=0;k<n;k++)L.calls.push({at:daysAgo(age-k*0.5-0.2),outcome:rnd(OCS).id,note:'',by:ag});
+      const ef=byId(OCS,L.calls[L.calls.length-1].outcome).effect;
+      if(ef==='positive')L.eligibility=Math.random()<.85?E_OK:E_NO;
+      else if(ef==='negative')L.eligibility=E_NO;
+      else if(Math.random()<.3)L.eligibility=Math.random()<.6?E_OK:E_NO;
+    }
+    leads.push(L);
+    if(L.eligibility===E_OK&&age>3&&Math.random()<.8){
+      const p=rnd(programs);const amt=Math.min(p.maxAmount,ri(5,60)*10000);const r=Math.random();
+      const target=r<.12?'s1':r<.24?'s2':r<.34?'s3':r<.44?'s6':r<.5?'s5':r<.6?'s4':r<.72?'s7':r<.84?'s8':'s9';
+      const seq=['s1','s2','s3'];
+      if(['s6','s5','s4'].includes(target))seq.push(target);
+      else if(['s7','s8','s9'].includes(target)){seq.push('s7');if(target!=='s7')seq.push('s8');if(target==='s9')seq.push('s9')}
+      else seq.length=seq.indexOf(target)+1;
+      let t=age-2;const hist=seq.map(s=>({status:s,at:daysAgo(Math.max(0,t-=Math.random()*3)),note:'',by:'منى رشاد'}));
+      apps.push({id:uid(),leadId:L.id,programId:p.id,amount:amt,status:seq[seq.length-1],history:hist,createdAt:hist[0].at});
+    }
+  }
+  const finance=[];const payroll=agents.reduce((s,a)=>s+a.salary,0);
+  for(let mo=1;mo<=3;mo++){
+    const dt=daysAgo(mo*30-28);
+    finance.push({id:uid(),date:dt,type:'out',category:'رواتب',amount:payroll,party:'كشف الرواتب',note:'رواتب الشهر',payroll:monthKey(d(dt))});
+    finance.push({id:uid(),date:daysAgo(mo*30-27),type:'out',category:'إيجار',amount:25000,party:'مالك العقار',note:'إيجار المكتب'});
+    finance.push({id:uid(),date:daysAgo(mo*30-25),type:'out',category:'مرافق (كهرباء وإنترنت)',amount:ri(3,6)*1000,party:'',note:''});
+    for(let k=0;k<ri(5,7);k++)finance.push({id:uid(),date:daysAgo((mo-1)*30+ri(0,28)),type:'in',category:rnd(['عمولة','عمولة','حافز من البنك']),amount:ri(35,60)*1000,party:rnd(programs).bank,note:'عمولة ملفات تم صرفها'});
+    for(let k=0;k<ri(2,4);k++)finance.push({id:uid(),date:daysAgo((mo-1)*30+ri(0,28)),type:'out',category:rnd(['تسويق','مواصلات','أدوات مكتبية']),amount:ri(1,9)*1000,party:'',note:''});
+  }
+  finance.push({id:uid(),date:daysAgo(40),type:'advance',category:'سلفة راتب',amount:5000,party:'هاني سعد',note:'ظرف عائلي'});
+  finance.push({id:uid(),date:daysAgo(12),type:'repay',category:'خصم من الراتب',amount:2500,party:'هاني سعد',note:''});
+  finance.push({id:uid(),date:daysAgo(18),type:'advance',category:'سلفة راتب',amount:3000,party:'ريم أشرف',note:''});
+  finance.push({id:uid(),date:daysAgo(6),type:'advance',category:'سلفة راتب',amount:4000,party:'وليد منير',note:''});
+  return {lists,agents,campaigns,programs,leads,apps,finance,comments:[],perms:DEFAULT_PERMS(),settings:{routing:'rr',autoRoute:true,maxAdvancePct:50},rr:0};
+}
+
+/* ================= المستخدم والصلاحيات ================= */
+const curUser=()=>byId(S.agents,UI.userId)||S.agents.find(a=>a.role==='admin')||null;
+const role=()=>curUser()?.role||'admin';
+const isSup=()=>['admin','supervisor'].includes(role());
+const kids=id=>S.agents.filter(a=>a.managerId===id);
+function subtree(id){const out=[id];kids(id).forEach(k=>out.push(...subtree(k.id)));return out}
+function visibleLeads(){const r=role(),u=curUser();
+  if(r==='agent')return S.leads.filter(l=>l.agentId===u.id);
+  if(r==='supervisor'){const t=new Set(subtree(u.id));return S.leads.filter(l=>!l.agentId||t.has(l.agentId))}
+  return S.leads}
+function visibleApps(){const ids=new Set(visibleLeads().map(l=>l.id));return S.apps.filter(a=>ids.has(a.leadId))}
+const appOf=lid=>S.apps.find(a=>a.leadId===lid);
+function setUser(id){UI.userId=id;const al=allowedViews(role());if(al&&!al.includes(UI.view))UI.view='dashboard';closeAll();render();toast('تم الدخول باسم '+curUser().name+' — '+roleL(role()))}
+function go(v){UI.view=v;render()}
+
+/* ================= التوزيع ================= */
+const openLoad=aid=>S.leads.filter(l=>l.agentId===aid&&l.eligibility===E_NEW).length;
+function pickAgent(){
+  const av=S.agents.filter(a=>a.available);if(!av.length)return null;
+  if(S.settings.routing==='least')return av.slice().sort((a,b)=>openLoad(a.id)-openLoad(b.id))[0].id;
+  S.rr=(S.rr+1)%av.length;return av[S.rr].id;
+}
+function routeUnassigned(){
+  const un=S.leads.filter(l=>!l.agentId);if(!un.length)return toast('لا يوجد عملاء غير موزعين');
+  let n=0;un.forEach(l=>{const a=pickAgent();if(a){l.agentId=a;n++}});save();render();toast(`تم توزيع ${n} عميل على المتاحين`);
+}
+
+/* ================= العرض ================= */
+function renderNav(){
+  const allowed=allowedViews(role());
+  $('#brand').textContent=LS().brand;document.title=LS().brand+' — نظام إدارة العملاء';
+  const openC=(S.comments||[]).filter(c=>!c.done).length;
+  $('#nav').innerHTML=NAV.map(n=>n[0]==='sec'?`<div class="sec">${esc(navL(n[1]))}</div>`:(allowed&&!allowed.includes(n[0])?'':`<a class="${UI.view===n[0]?'on':''}" onclick="go('${n[0]}')"><span>${n[1]}</span>${esc(navL(n[0]))}${n[0]==='feedback'&&openC?`<span class="nb">${openC}</span>`:''}</a>`)).join('').replace(/(<div class="sec">[^<]*<\/div>)(?=<div class="sec">|$)/g,'');
+  if(!curUser())UI.userId=null;
+  $('#role').innerHTML=S.agents.map(a=>`<option value="${a.id}">${esc(a.name)} — ${esc(roleL(a.role))}</option>`).join('');
+  $('#role').value=curUser()?.id||'';
+}
+function fitTree(){const w=$('.tree'),u=w&&w.querySelector(':scope>ul');if(!u)return;u.style.zoom=1;
+  const fit=Math.min(1,(w.clientWidth-16)/u.scrollWidth);
+  const s=UI.orgZoom?UI.orgZoom:fit;UI._fit=fit;u.style.zoom=s;const z=$('#zl');if(z)z.textContent=Math.round(s*100)+'%'}
+function orgZoom(dz){UI.orgZoom=Math.min(1.5,Math.max(.3,(UI.orgZoom||UI._fit||1)+dz));fitTree()}
+window.addEventListener('resize',()=>{if(UI.view==='org')fitTree()});
+function render(){renderNav();const al=allowedViews(role());if(al&&!al.includes(UI.view))UI.view='dashboard';const v=VIEWS[UI.view]||VIEWS.dashboard;const m=$('#main');const sc=m.scrollTop;m.innerHTML=v();m.scrollTop=sc;if(UI.view==='org')fitTree();updateFab()}
+function hbars(rows,fmt=x=>x){const mx=Math.max(1,...rows.map(r=>r.value));return rows.map(r=>`<div class="bar"><div class="lb" title="${esc(r.label)}">${esc(r.label)}</div><div class="tr"><div class="fl" style="width:${r.value/mx*100}%;background:${r.color||'#6366f1'}"></div></div><div class="vl">${fmt(r.value)}</div></div>`).join('')}
+function kpi(l,v,dd=''){return `<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${dd}</div></div>`}
+
+/* ================= الجداول وأعمدتها ================= */
+const TABLE_NAMES={leads:'جدول العملاء المحتملين',apps:'جدول الطلبات (عرض القائمة)',team:'جدول الفريق',programs:'جدول البرامج التمويلية',ledger:'دفتر الحركات المالية'};
+const days0=t=>Math.floor((Date.now()-d(t))/864e5);
+const COLDEFS={
+  leads:[
+    {k:'name',l:'الاسم',lock:1,v:l=>`<b>${esc(l.name)}</b>`},
+    {k:'mobile',l:'الموبايل',v:l=>leadMob(l)},
+    {k:'source',l:'المصدر',f:'lead.source',v:l=>esc(l.source)},
+    {k:'campaign',l:'الحملة',def:0,v:l=>esc(byId(S.campaigns,l.campaignId)?.name||'—')},
+    {k:'salary',l:'راتب العميل',f:'lead.salary',num:1,def:0,v:l=>l.salary?money(l.salary):'—'},
+    {k:'agent',l:'المندوب',v:l=>{const a=byId(S.agents,l.agentId);return a?esc(a.name):'<span class="muted">غير مُسند</span>'}},
+    {k:'elig',l:'الأهلية',v:l=>eligBadge(l.eligibility)},
+    {k:'calls',l:'المكالمات',num:1,v:l=>l.calls.length},
+    {k:'last',l:'آخر نتيجة',v:l=>{const c=l.calls.at(-1);return `<span class="muted">${c?esc(ocName(c.outcome)):'—'}</span>`}},
+    {k:'app',l:'الطلب',v:l=>{const a=appOf(l.id);return a?statBadge(a.status):'<span class="muted">—</span>'}},
+    {k:'created',l:'تاريخ الإضافة',v:l=>`<span class="muted">${fdate(l.createdAt)}</span>`}],
+  apps:[
+    {k:'client',l:'العميل',lock:1,v:a=>`<b>${esc(byId(S.leads,a.leadId)?.name)}</b>`},
+    {k:'mobile',l:'الموبايل',v:a=>leadMob(byId(S.leads,a.leadId))},
+    {k:'program',l:'البرنامج',v:a=>esc(byId(S.programs,a.programId)?.name)},
+    {k:'bank',l:'الجهة / البنك',v:a=>esc(byId(S.programs,a.programId)?.bank)},
+    {k:'amount',l:'المبلغ',num:1,f:'app.amount',v:a=>money(a.amount)},
+    {k:'status',l:'الحالة',v:a=>statBadge(a.status)},
+    {k:'agent',l:'المندوب',v:a=>esc(byId(S.agents,byId(S.leads,a.leadId)?.agentId)?.name||'—')},
+    {k:'days',l:'أيام في الحالة',num:1,v:a=>days0(a.history.at(-1).at)},
+    {k:'updated',l:'آخر تحديث',v:a=>`<span class="muted">${fdate(a.history.at(-1).at)}</span>`}],
+  team:[
+    {k:'emp',l:'الموظف',lock:1,v:a=>`<div class="row">${avatar(a.name,S.agents.indexOf(a))}<div><b>${esc(a.name)}</b><div class="muted" style="font-size:12px">${esc(a.title||'—')}</div></div></div>`},
+    {k:'role',l:'الصلاحية',v:a=>roleBadge(a.role)},
+    {k:'dept',l:'القسم',v:a=>esc(a.dept||'—')},
+    {k:'mgr',l:'المدير المباشر',v:a=>esc(byId(S.agents,a.managerId)?.name||'—')},
+    {k:'mobile',l:'الموبايل',f:'emp.contact',v:a=>a.mobile?mob(a.mobile):'—'},
+    {k:'email',l:'البريد',f:'emp.contact',def:0,v:a=>esc(a.email||'—')},
+    {k:'hire',l:'تاريخ التعيين',def:0,v:a=>a.hireDate?fdate(a.hireDate)+' '+d(a.hireDate).getFullYear():'—'},
+    {k:'salary',l:'الراتب',num:1,f:'emp.salary',v:a=>money(a.salary)},
+    {k:'adv',l:'سلف قائمة',num:1,f:'emp.salary',v:(a,c)=>{const o=c.out[a.name]||0;return o?`<span style="color:#d97706">${money(o)}</span>`:'—'}},
+    {k:'avail',l:'يستقبل عملاء',stop:1,v:a=>`<button class="switch ${a.available?'on':''}" onclick="toggleAgent('${a.id}')"></button>`},
+    {k:'open',l:'مفتوح',num:1,v:a=>openLoad(a.id)},
+    {k:'rate',l:'نسبة الأهلية',num:1,v:a=>{const L=S.leads.filter(l=>l.agentId===a.id);const e=L.filter(l=>l.eligibility===E_OK).length,ie=L.filter(l=>l.eligibility===E_NO).length;return L.length?pct(e,e+ie)+'%':'—'}}],
+  programs:[
+    {k:'name',l:'البرنامج',lock:1,v:p=>`<b>${esc(p.name)}</b>`},
+    {k:'bank',l:'الجهة / البنك',v:p=>esc(p.bank)},
+    {k:'minSal',l:'الحد الأدنى للراتب',num:1,v:p=>money(p.minSalary)},
+    {k:'maxAmt',l:'الحد الأقصى للتمويل',num:1,v:p=>money(p.maxAmount)},
+    {k:'rate',l:'العائد',v:p=>`<span class="mob">${esc(p.rate)}</span>`},
+    {k:'apps',l:'الطلبات',num:1,v:p=>S.apps.filter(a=>a.programId===p.id).length},
+    {k:'appr',l:'نسبة الموافقة',num:1,v:p=>{const A=S.apps.filter(a=>a.programId===p.id);const ok=A.filter(a=>isWon(a.status)).length,rej=A.filter(a=>isRej(a.status)).length;return pct(ok,ok+rej)+'%'}},
+    {k:'vol',l:'حجم المصروف',num:1,f:'app.amount',v:p=>money(S.apps.filter(a=>a.programId===p.id&&isSettled(a.status)).reduce((s,a)=>s+a.amount,0))}],
+  ledger:[
+    {k:'date',l:'التاريخ',v:f=>`<span class="muted">${fdate(f.date)}</span>`},
+    {k:'type',l:'النوع',v:f=>badge(FT(f.type),{in:'#16a34a',out:'#dc2626',advance:'#d97706',repay:'#0d9488'}[f.type])},
+    {k:'cat',l:'البند',v:f=>esc(f.category)},
+    {k:'party',l:'الطرف / الموظف',v:f=>esc(f.party)},
+    {k:'note',l:'ملاحظات',v:f=>`<span class="muted">${esc(f.note)}</span>`},
+    {k:'amount',l:'المبلغ',num:1,lock:1,v:f=>{const p=f.type==='in'||f.type==='repay';return `<span class="mob" style="color:${p?'#16a34a':'#dc2626'}">${p?'+':'−'}${money(f.amount)}</span>`}},
+    {k:'del',l:'حذف',v:f=>`<button class="btn sm ghost" onclick="delFin('${f.id}')">✕</button>`}]
+};
+function hiddenCols(key,r){const s=S.perms.cols[key]?.[r];return s||COLDEFS[key].filter(c=>c.def===0).map(c=>c.k)}
+function visibleCols(key){const h=hiddenCols(key,role());return COLDEFS[key].filter(c=>c.lock||(!h.includes(c.k)&&(!c.f||canSee(c.f))))}
+function tbl(key,rows,{click,empty='لا توجد بيانات',ctx={}}={}){const cols=visibleCols(key);
+  return `${role()==='admin'?`<div class="row" style="justify-content:flex-end;margin:-4px 0 6px"><button class="btn sm" onclick="openColsModal('${key}')">▦ الأعمدة الظاهرة</button></div>`:''}<div class="tbl"><table><thead><tr>${cols.map(c=>`<th class="${c.num?'num':''}">${c.l}</th>`).join('')}</tr></thead><tbody>
+  ${rows.map(r=>`<tr ${click?`class="click" onclick="${click(r)}"`:''}>${cols.map(c=>`<td class="${c.num?'num':''}" ${c.stop?'onclick="event.stopPropagation()"':''}>${c.v(r,ctx)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length}" class="muted" style="text-align:center;padding:30px">${empty}</td></tr>`}</tbody></table></div>`}
+
+/* ---- مصفوفات الصلاحيات ---- */
+const chk=(on,fn,dis)=>`<input type="checkbox" ${on?'checked':''} ${dis?'disabled':''} onchange="${fn}">`;
+function colsMatrix(key){return `<table class="mx"><thead><tr><th>العمود</th>${SYS_ROLES.map(r=>`<th>${esc(roleL(r))}</th>`).join('')}</tr></thead><tbody>
+  ${COLDEFS[key].map(c=>`<tr><td>${c.l}${c.lock?' <span class="muted" style="font-size:11px">(ثابت)</span>':''}${c.f?` <span class="muted" style="font-size:11px">🔒 ${esc(FIELDS.find(x=>x[0]===c.f)[1])}</span>`:''}</td>${SYS_ROLES.map(r=>`<td>${chk(c.lock||!hiddenCols(key,r).includes(c.k),`toggleCol('${key}','${c.k}','${r}',this.checked)`,c.lock)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+function toggleCol(key,k,r,on){S.perms.cols[key]=S.perms.cols[key]||{};const h=[...hiddenCols(key,r)].filter(x=>x!==k);if(!on)h.push(k);S.perms.cols[key][r]=h;save();render();if(CTX.modal==='m:cols')openColsModal(key)}
+function togglePage(r,k,on){const a=S.perms.pages[r]=(S.perms.pages[r]||[]).filter(x=>x!==k);if(on)a.push(k);save();render()}
+function toggleField(r,f,on){const a=S.perms.fields[r]=(S.perms.fields[r]||[]).filter(x=>x!==f);if(!on)a.push(f);save();render()}
+function openColsModal(key){openModal(`<div class="mh">الأعمدة الظاهرة — ${TABLE_NAMES[key]} <button class="x" onclick="closeModal()">×</button></div><div class="mb">
+  <div class="desc muted" style="font-size:12.5px;margin:8px 0">حدد الأعمدة التي يراها كل دور. الأعمدة المرتبطة بحقل محمي 🔒 تظهر فقط لمن لديه صلاحية رؤية الحقل.</div>${colsMatrix(key)}</div>
+  <div class="mf"><button class="btn" onclick="closeModal();go('perms')">كل إعدادات الصلاحيات</button><button class="btn pri" onclick="closeModal()">تم</button></div>`,'m:cols',true)}
+
+/* ================= الشاشات ================= */
+const VIEWS={};
+
+VIEWS.perms=()=>{const others=SYS_ROLES.filter(r=>r!=='admin');
+  return `<div class="top"><div><h1>${esc(navL('perms'))}</h1><div class="sub">تحكّم فيما يظهر لكل دور: الصفحات، الحقول الحساسة، وأعمدة الجداول. جرّب النتيجة من «الدخول باسم» أسفل القائمة.</div></div></div>
+  <div class="grid g2">
+    <div class="card"><h3>الصفحات (التبويبات)</h3><div class="desc">${esc(roleL('admin'))} يرى كل الصفحات دائماً. لوحة المتابعة متاحة للجميع.</div>
+      <table class="mx"><thead><tr><th>الصفحة</th>${SYS_ROLES.map(r=>`<th>${esc(roleL(r))}</th>`).join('')}</tr></thead><tbody>
+      ${PAGE_KEYS().map(k=>`<tr><td>${NAV.find(n=>n[0]===k)[1]} ${esc(navL(k))}</td><td>${chk(1,'',1)}</td>${others.map(r=>`<td>${chk((S.perms.pages[r]||[]).includes(k),`togglePage('${r}','${k}',this.checked)`)}</td>`).join('')}</tr>`).join('')}
+      <tr><td>🔐 ${esc(navL('perms'))}</td><td>${chk(1,'',1)}</td>${others.map(()=>`<td>${chk(0,'',1)}</td>`).join('')}</tr></tbody></table></div>
+    <div class="card"><h3>الحقول الحساسة</h3><div class="desc">الحقل المخفي يختفي من الجداول والبطاقات والنوافذ لهذا الدور.</div>
+      <table class="mx"><thead><tr><th>الحقل</th>${SYS_ROLES.map(r=>`<th>${esc(roleL(r))}</th>`).join('')}</tr></thead><tbody>
+      ${FIELDS.map(([f,l])=>`<tr><td>${esc(l)}</td><td>${chk(1,'',1)}</td>${others.map(r=>`<td>${chk(!(S.perms.fields[r]||[]).includes(f),`toggleField('${r}','${f}',this.checked)`)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  </div>
+  <h3 style="margin:22px 0 10px">أعمدة الجداول</h3>
+  <div class="grid g2">${Object.keys(COLDEFS).map(k=>`<div class="card"><h3>${TABLE_NAMES[k]}</h3>${colsMatrix(k)}</div>`).join('')}</div>`};
+
+VIEWS.dashboard=()=>{
+  const L=visibleLeads();const A=visibleApps();const r=role();
+  const contacted=L.filter(l=>l.calls.length).length,elig=L.filter(l=>l.eligibility===E_OK).length,inel=L.filter(l=>l.eligibility===E_NO).length;
+  const appr=A.filter(a=>isWon(a.status)).length,settled=A.filter(a=>isSettled(a.status));
+  const newToday=L.filter(l=>Date.now()-d(l.createdAt)<864e5).length;
+  const fin=finTotals();
+  const stages=[['العملاء',L.length],['تم التواصل',contacted],[eligLabel(E_OK),elig],['طلبات',A.length],['موافقة فأعلى',appr],['تم الصرف',settled.length]];
+  const bySrc={};L.forEach(l=>bySrc[l.source]=(bySrc[l.source]||0)+1);
+  const followups=L.filter(l=>l.eligibility===E_NEW&&l.agentId).slice(0,6);
+  const ag=r==='agent';const u=curUser();
+  const scope=r==='agent'?'العملاء المسندون إليك':r==='supervisor'?`فريق ${esc(u.name)} (${subtree(u.id).length-1} موظف)`:'كل الفرع';
+  return `<div class="top"><div><h1>${ag?'يومي':esc(navL('dashboard'))}</h1><div class="sub">مرحباً ${esc(u?.name||'')} · نطاق العرض: ${scope}</div></div>
+  <div class="row"><button class="btn" onclick="openUpload()">⬆ رفع ملف إكسل</button><button class="btn pri" onclick="openAddLead()">+ عميل جديد</button></div></div>
+  <div class="grid g4">
+    ${kpi('إجمالي العملاء',L.length,`+${newToday} خلال آخر 24 ساعة`)}
+    ${kpi('نسبة الأهلية',pct(elig,elig+inel)+'%',`${elig} ${esc(eligLabel(E_OK))} · ${inel} ${esc(eligLabel(E_NO))}`)}
+    ${kpi('الطلبات',A.length,`${appr} وصلت للموافقة أو بعدها`)}
+    ${kpi('حجم المصروف',canSee('app.amount')?kfmt(settled.reduce((s,a)=>s+a.amount,0)):'•••',`${settled.length} ملف تم صرفه`)}
+    ${canSee('fin.balance')?kpi('الرصيد النقدي',kfmt(fin.net),`وارد ${kfmt(fin.in)} · منصرف ${kfmt(fin.out)}`):kpi('بانتظار المتابعة',L.filter(l=>l.eligibility===E_NEW).length,'عملاء بدون قرار حتى الآن')}
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>مسار التحويل</h3><div class="funnel">${stages.map((s,i)=>`<div class="st"><div class="fb" style="width:${Math.max(12,s[1]/Math.max(1,L.length)*100)}%;opacity:${1-i*0.1}">${s[1]}</div><div class="pc">${esc(s[0])}${i?` · ${pct(s[1],stages[i-1][1])}% من السابق`:''}</div></div>`).join('')}</div></div>
+    <div class="card"><h3>الطلبات حسب الحالة</h3>${hbars(ST().map(s=>({label:s.name,value:A.filter(a=>a.status===s.id).length,color:s.color})))}</div>
+    <div class="card"><h3>العملاء حسب المصدر</h3>${hbars(Object.entries(bySrc).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({label:k,value:v})))}</div>
+    <div class="card"><h3>${ag?'المتابعات القادمة':'بانتظار القرار الأول'}</h3>
+      ${followups.length?`<table>${followups.map(l=>`<tr class="click" onclick="openLead('${l.id}')"><td><b>${esc(l.name)}</b><div class="muted" style="font-size:12px">${leadMob(l)} · ${esc(l.source)}</div></td><td class="num muted">${l.calls.length} مكالمة</td></tr>`).join('')}</table>`:'<div class="muted">لا توجد متابعات معلقة 🎉</div>'}
+    </div>
+  </div>`;
+};
+
+VIEWS.leads=()=>{
+  let L=visibleLeads();
+  const counts={all:L.length,[E_NEW]:0,[E_OK]:0,[E_NO]:0};L.forEach(l=>counts[l.eligibility]++);
+  if(UI.leadTab!=='all')L=L.filter(l=>l.eligibility===UI.leadTab);
+  if(UI.src)L=L.filter(l=>l.source===UI.src);
+  if(UI.agent)L=L.filter(l=>UI.agent==='none'?!l.agentId:l.agentId===UI.agent);
+  if(UI.q){const q=UI.q.toLowerCase();L=L.filter(l=>l.name.toLowerCase().includes(q)||l.mobile.includes(normMobile(q)||q))}
+  L=L.slice().sort((a,b)=>d(b.createdAt)-d(a.createdAt));
+  const sources=[...new Set(S.leads.map(l=>l.source))];
+  const un=S.leads.filter(l=>!l.agentId).length;
+  return `<div class="top"><div><h1>${esc(navL('leads'))}</h1><div class="sub">تسجيل العملاء وتوزيعهم وتأهيلهم من خلال مكالمات المتابعة</div></div>
+  <div class="row">${isSup()?`<button class="btn" onclick="routeUnassigned()">🔀 توزيع غير المُسندين (${un})</button>`:''}<button class="btn" onclick="openUpload()">⬆ رفع ملف إكسل</button><button class="btn pri" onclick="openAddLead()">+ عميل جديد</button></div></div>
+  <div class="toolbar">
+    <div class="tabs">${[['all','الكل'],[E_NEW,eligLabel(E_NEW)],[E_OK,eligLabel(E_OK)],[E_NO,eligLabel(E_NO)]].map(([k,t])=>`<button class="${UI.leadTab===k?'on':''}" onclick="UI.leadTab='${k}';render()">${esc(t)} <span class="muted">${counts[k]}</span></button>`).join('')}</div>
+    <input placeholder="بحث بالاسم أو رقم الموبايل…" value="${esc(UI.q)}" oninput="UI.q=this.value;clearTimeout(window._q);window._q=setTimeout(()=>{render();const i=document.querySelector('.toolbar input');i.focus();i.setSelectionRange(99,99)},250)">
+    <select onchange="UI.src=this.value;render()"><option value="">كل المصادر</option>${sources.map(s=>`<option ${UI.src===s?'selected':''}>${esc(s)}</option>`).join('')}</select>
+    ${isSup()?`<select onchange="UI.agent=this.value;render()"><option value="">كل الفريق</option><option value="none" ${UI.agent==='none'?'selected':''}>غير مُسند</option>${S.agents.map(a=>`<option value="${a.id}" ${UI.agent===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select>`:''}
+  </div>
+  ${tbl('leads',L,{click:l=>`openLead('${l.id}')`,empty:'لا يوجد عملاء مطابقون لهذه الفلاتر'})}`;
+};
+
+VIEWS.applications=()=>{
+  const A=visibleApps();
+  const head=`<div class="top"><div><h1>${esc(navL('applications'))}</h1><div class="sub">مسار المشرف — العملاء المؤهلون بعد ربطهم بالبرامج ومتابعة حالة كل طلب</div></div>
+  <div class="row"><div class="tabs"><button class="${UI.appMode==='board'?'on':''}" onclick="UI.appMode='board';render()">لوحة</button><button class="${UI.appMode==='list'?'on':''}" onclick="UI.appMode='list';render()">قائمة</button></div>
+  ${role()==='admin'?`<button class="btn" onclick="go('lists')">⚙️ تعديل الحالات</button>`:''}<button class="btn pri" onclick="openMapPicker()">+ ربط عميل مؤهل ببرنامج</button></div></div>`;
+  if(UI.appMode==='list')return head+tbl('apps',A.slice().sort((a,b)=>d(b.history.at(-1).at)-d(a.history.at(-1).at)),{click:a=>`openApp('${a.id}')`});
+  return head+`<div class="kanban">${ST().map(s=>{const items=A.filter(a=>a.status===s.id);const tot=items.reduce((x,a)=>x+a.amount,0);
+    return `<div class="kcol"><h4><span>${badge(s.name,s.color)}</span><span class="muted">${items.length}${canSee('app.amount')?' · '+kfmt(tot):''}</span></h4>
+    ${items.map(a=>{const l=byId(S.leads,a.leadId),p=byId(S.programs,a.programId);const dd=Math.floor((Date.now()-d(a.history.at(-1).at))/864e5);
+      return `<div class="kcard" style="--c:${s.color}" onclick="openApp('${a.id}')"><div class="n">${esc(l?.name)}</div><div class="m">${esc(p?.name)}</div><div class="m" style="display:flex;justify-content:space-between"><span>${amt(a.amount)}</span><span style="color:${dd>7?'#dc2626':'inherit'}">${days(dd)}</span></div></div>`}).join('')||'<div class="muted" style="font-size:12px;padding:6px">لا يوجد</div>'}</div>`}).join('')}</div>`;
+};
+
+VIEWS.campaigns=()=>`<div class="top"><div><h1>${esc(navL('campaigns'))}</h1><div class="sub">كل عميل مرتبط بالحملة التي جاء منها</div></div><button class="btn pri" onclick="openCampaign()">+ حملة جديدة</button></div>
+  <div class="grid g3">${S.campaigns.map(c=>{const st=campStats(c);const active=c.status===LS().campStatuses[0];
+    return `<div class="card"><div class="row" style="justify-content:space-between"><div><b style="font-size:15px">${esc(c.name)}</b><div class="muted" style="font-size:12px;margin-top:3px">${esc(c.channel)} · ${fdate(c.start)} ← ${fdate(c.end)}</div></div>${badge(c.status,active?'#16a34a':'#64748b')}</div>
+    <div class="camp-meta"><div><b>${st.leads}</b>عملاء</div><div><b>${pct(st.elig,st.leads)}%</b>${esc(eligLabel(E_OK))}</div><div><b>${st.apps}</b>طلبات</div><div><b>${st.settled}</b>تم الصرف</div></div>
+    ${canSee('camp.budget')?`<div class="camp-meta"><div><b style="font-size:14px">${money(c.budget)}</b>الميزانية</div><div><b style="font-size:14px">${st.leads?money(c.budget/st.leads):'—'}</b>تكلفة العميل</div></div>`:''}
+    <div class="row" style="margin-top:14px"><button class="btn sm" onclick="UI.src=byId(S.campaigns,'${c.id}').channel;UI.view='leads';UI.leadTab='all';render()">عرض العملاء</button><button class="btn sm" onclick="openUpload('${c.id}')">⬆ رفع عملاء</button><button class="btn sm ghost" onclick="openCampaign('${c.id}')">تعديل</button></div></div>`}).join('')}</div>`;
+function campStats(c){const L=S.leads.filter(l=>l.campaignId===c.id);const ids=new Set(L.map(l=>l.id));const A=S.apps.filter(a=>ids.has(a.leadId));
+  return {leads:L.length,elig:L.filter(l=>l.eligibility===E_OK).length,apps:A.length,settled:A.filter(a=>isSettled(a.status)).length}}
+
+VIEWS.routing=()=>{
+  const out=advOutstanding();const totalSal=S.agents.reduce((s,a)=>s+(+a.salary||0),0);const showSal=canSee('emp.salary');
+  return `<div class="top"><div><h1>${esc(navL('routing'))}</h1><div class="sub">بيانات الفريق والرواتب، وتوزيع العملاء الجدد تلقائياً على المتاحين</div></div><div class="row"><button class="btn" onclick="go('org')">🧭 الهيكل التنظيمي</button><button class="btn pri" onclick="openAgent()">+ إضافة موظف</button></div></div>
+  <div class="grid g2">
+  <div class="card"><h3>قواعد التوزيع</h3>
+    <label>طريقة التوزيع</label>
+    <select onchange="S.settings.routing=this.value;save();toast('تم تحديث طريقة التوزيع')"><option value="rr" ${S.settings.routing==='rr'?'selected':''}>بالتناوب (كل موظف بدوره)</option><option value="least" ${S.settings.routing==='least'?'selected':''}>الأقل ضغطاً (أقل عدد عملاء مفتوحين أولاً)</option></select>
+    <div class="row" style="margin-top:16px;justify-content:space-between"><div><b>توزيع تلقائي للعملاء الجدد</b><div class="muted" style="font-size:12px">يُطبق على الإدخال اليدوي ورفع ملفات الإكسل</div></div><button class="switch ${S.settings.autoRoute?'on':''}" onclick="S.settings.autoRoute=!S.settings.autoRoute;save();render()"></button></div>
+    <div class="note">غير المُسندين حالياً: <b>${S.leads.filter(l=>!l.agentId).length}</b> عميل. <a style="cursor:pointer;text-decoration:underline" onclick="routeUnassigned()">وزّعهم الآن</a></div>
+  </div>
+  <div class="card"><h3>العملاء المفتوحون لكل موظف يستقبل عملاء</h3>${hbars(S.agents.filter(a=>a.available||openLoad(a.id)).map((a,i)=>({label:a.name+(a.available?'':' (متوقف)'),value:openLoad(a.id),color:a.available?AVC[i%AVC.length]:'#cbd5e1'})))}</div>
+  </div>
+  <div class="row" style="justify-content:space-between;margin:18px 0 8px"><b>الفريق (${S.agents.length})</b><span class="muted" style="font-size:12px">${showSal?`إجمالي الرواتب الشهرية: <b style="color:var(--ink)">${money(totalSal)}</b> · `:''}اضغط على أي صف للتعديل</span></div>
+  ${tbl('team',S.agents,{click:a=>`openAgent('${a.id}')`,ctx:{out}})}`;
+};
+function toggleAgent(id){const a=byId(S.agents,id);a.available=!a.available;save();render();toast(`${a.name} ${a.available?'يستقبل عملاء الآن':'لن يستقبل عملاء جدد'}`)}
+
+/* ---- الهيكل التنظيمي ---- */
+function orgNode(a){const ks=kids(a.id);const i=S.agents.indexOf(a);const ed=role()==='admin';
+  return `<div class="org-node" style="--c:${ROLE_COLOR[a.role]||'#94a3b8'}">${avatar(a.name,i)}<div class="who"><b>${esc(a.name)}</b><div class="meta">${esc(a.title||'—')} · ${esc(a.dept||'—')}${ks.length?` · ${ks.length} تابع مباشر · ${subtree(a.id).length-1} إجمالي`:''}</div></div>${roleBadge(a.role)}
+    ${ed?`<button class="btn sm" onclick="openAgent('${a.id}')">✎</button><button class="btn sm" title="إضافة موظف يتبعه" onclick="openAgent(null,'${a.id}')">+ تابع</button>`:''}</div>
+    ${ks.length?`<div class="org-kids">${ks.map(orgNode).join('')}</div>`:''}`}
+function treeNode(a){const ks=kids(a.id);const i=S.agents.indexOf(a);const ed=role()==='admin';const c=ROLE_COLOR[a.role]||'#94a3b8';
+  return `<li><div class="oc" style="--c:${c}" ${ed?`onclick="openAgent('${a.id}')"`:''}>${avatar(a.name,i)}<b>${esc(a.name)}</b><div class="t">${esc(a.title||'—')}</div><div class="t">${esc(a.dept||'')}</div>
+    <div style="margin-top:6px">${roleBadge(a.role)}</div>${ks.length?`<div class="t" style="margin-top:4px">${ks.length} تابع · ${subtree(a.id).length-1} إجمالي</div>`:''}
+    ${ed?`<button class="btn sm add" title="إضافة موظف يتبع ${esc(a.name)}" onclick="event.stopPropagation();openAgent(null,'${a.id}')">+</button>`:''}</div>
+    ${ks.length?`<ul>${ks.map(treeNode).join('')}</ul>`:''}</li>`}
+VIEWS.org=()=>{
+  const roots=S.agents.filter(a=>!a.managerId||!byId(S.agents,a.managerId));
+  const byDept={},byRole={};S.agents.forEach(a=>{byDept[a.dept||'—']=(byDept[a.dept||'—']||0)+1;byRole[a.role]=(byRole[a.role]||0)+1});
+  const salDept={};S.agents.forEach(a=>salDept[a.dept||'—']=(salDept[a.dept||'—']||0)+(+a.salary||0));
+  const tree=UI.orgMode!=='list';
+  return `<div class="top"><div><h1>${esc(navL('org'))}</h1><div class="sub">من يتبع مَن، والمسميات والصلاحيات — المشرف يرى عملاء فريقه فقط</div></div>
+  <div class="row"><div class="tabs"><button class="${tree?'on':''}" onclick="UI.orgMode='tree';render()">🌳 شجرة</button><button class="${tree?'':'on'}" onclick="UI.orgMode='list';render()">☰ قائمة</button></div>${role()==='admin'?`<button class="btn pri" onclick="openAgent()">+ إضافة موظف</button>`:''}</div></div>
+  ${tree?`<div class="zoombar" style="justify-content:flex-end;margin-bottom:6px"><span class="muted" style="font-size:12px" id="zl"></span><button class="btn sm" onclick="orgZoom(-0.1)">−</button><button class="btn sm ${UI.orgZoom?'':'pri'}" onclick="UI.orgZoom=null;fitTree()">⤢ ملاءمة الشاشة</button><button class="btn sm" onclick="orgZoom(0.1)">+</button></div><div class="card tree"><ul>${roots.map(treeNode).join('')}</ul></div>`:`<div class="card">${roots.map(orgNode).join('')||'<div class="muted">لا يوجد موظفون</div>'}</div>`}
+  <div class="legend" style="margin:10px 4px 18px">${SYS_ROLES.map(r=>`<span style="--c:${ROLE_COLOR[r]}">${esc(roleL(r))}</span>`).join('')}</div>
+    <div class="grid g3">
+      <div class="card"><h3>حسب الصلاحية</h3>${hbars(SYS_ROLES.map(r=>({label:roleL(r),value:byRole[r]||0,color:ROLE_COLOR[r]})))}
+        <div class="note" style="font-size:12px"><b>${esc(roleL('admin'))}:</b> كل الشاشات · <b>${esc(roleL('supervisor'))}:</b> عملاء وطلبات فريقه · <b>${esc(roleL('agent'))}:</b> عملاؤه فقط · <b>${esc(roleL('staff'))}:</b> الحسابات والتقارير</div></div>
+      <div class="card"><h3>حسب القسم</h3>${hbars(Object.entries(byDept).map(([k,v])=>({label:k,value:v,color:'#6366f1'})))}</div>
+      ${canSee('emp.salary')?`<div class="card"><h3>تكلفة الرواتب حسب القسم</h3>${hbars(Object.entries(salDept).map(([k,v])=>({label:k,value:v,color:'#d97706'})),kfmt)}</div>`:''}
+    </div>`;
+};
+
+VIEWS.programs=()=>`<div class="top"><div><h1>${esc(navL('programs'))}</h1><div class="sub">البرامج التي يربط بها المشرف العملاء المؤهلين — اضغط للتعديل</div></div><button class="btn pri" onclick="openProgram()">+ إضافة برنامج</button></div>
+  ${tbl('programs',S.programs,{click:p=>`openProgram('${p.id}')`})}`;
+
+/* ---- إعدادات القوائم ---- */
+const LISTDEFS=[
+  {path:'manualSources',title:()=>'مصادر العملاء (غير الحملات)',desc:'تظهر عند إضافة عميل أو رفع ملف، بجانب الحملات',uses:v=>S.leads.filter(l=>l.source===v).length,rename:(o,n)=>S.leads.forEach(l=>{if(l.source===o)l.source=n})},
+  {path:'channels',title:()=>'قنوات الحملات',desc:'اسم القناة هو ما يظهر كمصدر للعميل',uses:v=>S.campaigns.filter(c=>c.channel===v).length,rename:(o,n)=>{S.campaigns.forEach(c=>{if(c.channel===o)c.channel=n});S.leads.forEach(l=>{if(l.source===o)l.source=n})}},
+  {path:'campStatuses',title:()=>'حالات الحملات',desc:'الحالة الأولى في القائمة تُعرض باللون الأخضر (نشطة)',uses:v=>S.campaigns.filter(c=>c.status===v).length,rename:(o,n)=>S.campaigns.forEach(c=>{if(c.status===o)c.status=n})},
+  {path:'jobTitles',title:()=>'المسميات الوظيفية',desc:'',uses:v=>S.agents.filter(a=>a.title===v).length,rename:(o,n)=>S.agents.forEach(a=>{if(a.title===o)a.title=n})},
+  {path:'departments',title:()=>'الأقسام',desc:'',uses:v=>S.agents.filter(a=>a.dept===v).length,rename:(o,n)=>S.agents.forEach(a=>{if(a.dept===o)a.dept=n})},
+  ...['in','out','advance','repay'].map(t=>({path:'finCats.'+t,title:()=>'بنود: '+FT(t),desc:t==='out'?'البند الأول الذي يحتوي على كلمة "رواتب" يُستخدم عند صرف الرواتب':t==='repay'?'البند الأول يُستخدم لخصم السلف من الرواتب':'',uses:v=>S.finance.filter(f=>f.type===t&&f.category===v).length,rename:(o,n)=>S.finance.forEach(f=>{if(f.type===t&&f.category===o)f.category=n})}))
+];
+const getL=p=>p.split('.').reduce((o,k)=>o[k],S.lists);
+function upBtns(fn,i,n){return `<button class="ib" title="لأعلى" ${i===0?'disabled':''} onclick="${fn}(${i},-1)">↑</button><button class="ib" title="لأسفل" ${i===n-1?'disabled':''} onclick="${fn}(${i},1)">↓</button>`}
+function listCard(di){const def=LISTDEFS[di];const arr=getL(def.path);
+  return `<div class="card"><h3>${esc(def.title())}</h3>${def.desc?`<div class="desc">${esc(def.desc)}</div>`:''}
+  ${arr.map((v,i)=>`<div class="le"><input value="${esc(v)}" onchange="liRename(${di},${i},this.value)"><span class="cnt">${def.uses(v)} مستخدم</span><button class="ib" ${i===0?'disabled':''} onclick="liMove(${di},${i},-1)">↑</button><button class="ib" ${i===arr.length-1?'disabled':''} onclick="liMove(${di},${i},1)">↓</button><button class="ib del" title="حذف" onclick="liDel(${di},${i})">✕</button></div>`).join('')}
+  <div class="le" style="margin-top:10px"><input id="lia_${di}" placeholder="عنصر جديد…" onkeydown="if(event.key==='Enter')liAdd(${di})"><button class="btn sm pri" onclick="liAdd(${di})">+ إضافة</button></div></div>`}
+function liRename(di,i,val){const def=LISTDEFS[di];const arr=getL(def.path);val=val.trim();const old=arr[i];
+  if(!val){render();return toast('الاسم لا يمكن أن يكون فارغاً')}if(arr.includes(val)&&val!==old){render();return toast('هذا الاسم موجود بالفعل')}
+  arr[i]=val;def.rename(old,val);save();render();toast(`تمت إعادة التسمية وتحديث ${def.uses(val)} سجل`)}
+function liMove(di,i,dir){arrMove(getL(LISTDEFS[di].path),i,dir);save();render()}
+function liDel(di,i){const def=LISTDEFS[di];const arr=getL(def.path);const n=def.uses(arr[i]);
+  if(arr.length===1)return toast('يجب أن تحتوي القائمة على عنصر واحد على الأقل');
+  if(!confirm(n?`«${arr[i]}» مستخدم في ${n} سجل. السجلات القديمة ستحتفظ بالاسم، لكنه لن يظهر كخيار جديد. حذف؟`:`حذف «${arr[i]}»؟`))return;
+  arr.splice(i,1);save();render()}
+function liAdd(di){const inp=$('#lia_'+di);const v=inp.value.trim();const arr=getL(LISTDEFS[di].path);if(!v)return;if(arr.includes(v))return toast('موجود بالفعل');arr.push(v);save();render();toast('تمت الإضافة')}
+function stSet(i,f,v){const s=ST()[i];if(f==='name'){v=v.trim();if(!v)return render()}s[f]=v;save();render()}
+function stMove(i,dir){arrMove(ST(),i,dir);save();render()}
+function stDel(i){const s=ST()[i];const n=S.apps.filter(a=>a.status===s.id||a.history.some(h=>h.status===s.id)).length;
+  if(n)return toast(`لا يمكن حذف «${s.name}» — مستخدمة في ${n} طلب. يمكنك إعادة تسميتها بدلاً من ذلك.`);
+  if(ST().length===1)return;if(confirm(`حذف الحالة «${s.name}»؟`)){ST().splice(i,1);save();render()}}
+function stAdd(){const v=$('#sta').value.trim();if(!v)return;ST().push({id:'s'+uid(),name:v,color:'#0ea5e9',role:'open'});save();render();toast('تمت إضافة الحالة')}
+function ocSet(i,f,v){const o=OC()[i];if(f==='name'){v=v.trim();if(!v)return render()}o[f]=v;save();render()}
+function ocMove(i,dir){arrMove(OC(),i,dir);save();render()}
+function ocDel(i){const o=OC()[i];const n=S.leads.reduce((s,l)=>s+l.calls.filter(c=>c.outcome===o.id).length,0);
+  if(n)return toast(`لا يمكن حذف «${o.name}» — مستخدمة في ${n} مكالمة. يمكنك إعادة تسميتها.`);
+  if(OC().length===1)return;if(confirm(`حذف «${o.name}»؟`)){OC().splice(i,1);save();render()}}
+function ocAdd(){const v=$('#oca').value.trim();if(!v)return;OC().push({id:'o'+uid(),name:v,effect:'none'});save();render();toast('تمت الإضافة')}
+function setLabel(group,key,v){v=v.trim();if(!v)return render();if(group==='brand')S.lists.brand=v;else S.lists[group][key]=v;save();render();toast('تم الحفظ')}
+
+VIEWS.lists=()=>`<div class="top"><div><h1>${esc(navL('lists'))}</h1><div class="sub">عدّل أي قائمة في النظام — إعادة التسمية تُحدّث كل السجلات القديمة تلقائياً</div></div></div>
+  <div class="lists-grid">
+    <div class="card" style="grid-column:1/-1"><h3>حالات الطلبات</h3><div class="desc">الترتيب هنا هو ترتيب الأعمدة في لوحة الطلبات. "الدور" يحدد كيف تُحسب الحالة في التقارير (موافقة، صرف، رفض).</div>
+      ${ST().map((s,i)=>{const n=S.apps.filter(a=>a.status===s.id).length;return `<div class="le"><input type="color" value="${s.color}" onchange="stSet(${i},'color',this.value)"><input value="${esc(s.name)}" onchange="stSet(${i},'name',this.value)"><select style="max-width:190px" onchange="stSet(${i},'role',this.value)">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}" ${s.role===k?'selected':''}>${v}</option>`).join('')}</select><span class="cnt">${n} طلب</span>${upBtns('stMove',i,ST().length)}<button class="ib del" onclick="stDel(${i})">✕</button></div>`}).join('')}
+      <div class="le" style="margin-top:10px"><input id="sta" placeholder="حالة جديدة…" onkeydown="if(event.key==='Enter')stAdd()"><button class="btn sm pri" onclick="stAdd()">+ إضافة حالة</button></div></div>
+    <div class="card"><h3>نتائج مكالمات المتابعة</h3><div class="desc">النتيجة "السلبية" تجعل العميل الجديد غير مؤهل تلقائياً</div>
+      ${OC().map((o,i)=>{const n=S.leads.reduce((s,l)=>s+l.calls.filter(c=>c.outcome===o.id).length,0);return `<div class="le"><input value="${esc(o.name)}" onchange="ocSet(${i},'name',this.value)"><select style="max-width:150px" onchange="ocSet(${i},'effect',this.value)">${Object.entries(EFFECTS).map(([k,v])=>`<option value="${k}" ${o.effect===k?'selected':''}>${v}</option>`).join('')}</select><span class="cnt">${n}</span>${upBtns('ocMove',i,OC().length)}<button class="ib del" onclick="ocDel(${i})">✕</button></div>`}).join('')}
+      <div class="le" style="margin-top:10px"><input id="oca" placeholder="نتيجة جديدة…" onkeydown="if(event.key==='Enter')ocAdd()"><button class="btn sm pri" onclick="ocAdd()">+ إضافة</button></div></div>
+    <div class="card"><h3>تصنيفات الأهلية</h3><div class="desc">ثلاث مراحل ثابتة — يمكن تغيير أسمائها فقط</div>
+      ${[[E_NEW,'لم يُتخذ قرار'],[E_OK,'يمكن ربطه ببرنامج'],[E_NO,'مستبعد']].map(([k,h])=>`<div class="le"><input value="${esc(eligLabel(k))}" onchange="setLabel('elig','${k}',this.value)"><span class="muted" style="font-size:12px;width:120px">${h}</span></div>`).join('')}
+      <h3 style="margin-top:20px">أسماء الصلاحيات</h3><div class="desc">أربع صلاحيات ثابتة تحدد ما يراه كل موظف — يمكن تغيير أسمائها</div>
+      ${SYS_ROLES.map(k=>`<div class="le"><input value="${esc(roleL(k))}" onchange="setLabel('sysRoles','${k}',this.value)"></div>`).join('')}
+      <h3 style="margin-top:20px">أنواع الحركات المالية</h3>
+      ${Object.keys(S.lists.finTypes).map(k=>`<div class="le"><input value="${esc(FT(k))}" onchange="setLabel('finTypes','${k}',this.value)"></div>`).join('')}</div>
+    ${LISTDEFS.map((_,di)=>listCard(di)).join('')}
+    <div class="card"><h3>القائمة الجانبية واسم النظام</h3>
+      <div class="le"><span class="muted" style="width:110px;font-size:12px">اسم النظام</span><input value="${esc(LS().brand)}" onchange="setLabel('brand','',this.value)"></div>
+      ${NAV.map(n=>{const k=n[0]==='sec'?n[1]:n[0];return `<div class="le"><span style="width:110px;font-size:12px" class="muted">${n[0]==='sec'?'عنوان قسم':n[1]+' صفحة'}</span><input value="${esc(navL(k))}" onchange="setLabel('nav','${k}',this.value)"></div>`}).join('')}</div>
+  </div>`;
+
+/* ---- الحسابات ---- */
+function finTotals(list=S.finance){const t={in:0,out:0,advance:0,repay:0};list.forEach(f=>t[f.type]+=f.amount);t.outstanding=t.advance-t.repay;t.net=t.in+t.repay-t.out-t.advance;return t}
+function advOutstanding(){const adv={};S.finance.forEach(f=>{if(f.type==='advance')adv[f.party]=(adv[f.party]||0)+f.amount;if(f.type==='repay')adv[f.party]=(adv[f.party]||0)-f.amount});return adv}
+VIEWS.finance=()=>{
+  const t=finTotals();
+  let F=S.finance.slice().sort((a,b)=>d(b.date)-d(a.date));if(UI.finType)F=F.filter(f=>f.type===UI.finType);
+  const months=[];for(let i=5;i>=0;i--){const dt=new Date();dt.setDate(1);dt.setMonth(dt.getMonth()-i);months.push({k:dt.getFullYear()+'-'+dt.getMonth(),l:dt.toLocaleString(LOC,{month:'short'}),in:0,out:0})}
+  S.finance.forEach(f=>{const dt=d(f.date);const m=months.find(m=>m.k===dt.getFullYear()+'-'+dt.getMonth());if(!m)return;if(f.type==='in'||f.type==='repay')m.in+=f.amount;else m.out+=f.amount});
+  const mx=Math.max(1,...months.flatMap(m=>[m.in,m.out]));
+  const adv=advOutstanding();
+  const outCats={};S.finance.filter(f=>f.type==='out').forEach(f=>outCats[f.category]=(outCats[f.category]||0)+f.amount);
+  const typeColor={in:'#16a34a',out:'#dc2626',advance:'#d97706',repay:'#0d9488'};
+  const plus=f=>f.type==='in'||f.type==='repay';
+  const paidThisMonth=S.finance.some(f=>f.payroll===monthKey());
+  const totalSal=S.agents.reduce((s,a)=>s+(+a.salary||0),0);
+  return `<div class="top"><div><h1>${esc(navL('finance'))}</h1><div class="sub">دفتر نقدية المكتب — الإيرادات والمصروفات والرواتب وسلف الموظفين</div></div>
+  <div class="row"><button class="btn" onclick="openPayroll()">💵 صرف رواتب الشهر</button><button class="btn" onclick="openFin('advance')">${esc(FT('advance'))}</button><button class="btn" onclick="openFin('out')">− ${esc(FT('out'))}</button><button class="btn pri" onclick="openFin('in')">+ ${esc(FT('in'))}</button></div></div>
+  <div class="grid g4">${kpi(esc(FT('in')),money(t.in),'عمولات وإيرادات')}${kpi(esc(FT('out')),money(t.out),'مصروفات تشغيل ورواتب')}${kpi('السلف القائمة',money(t.outstanding),`${money(t.advance)} سلف · ${money(t.repay)} مسدد`)}${kpi('صافي الرصيد النقدي',`<span style="color:${t.net>=0?'#16a34a':'#dc2626'}">${money(t.net)}</span>`,'الوارد + السداد − المنصرف − السلف')}</div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>التدفق النقدي الشهري</h3><div class="cols">${months.map(m=>`<div class="c"><div class="pair"><div style="height:${m.in/mx*100}%;background:#16a34a" title="وارد ${money(m.in)}"></div><div style="height:${m.out/mx*100}%;background:#f87171" title="منصرف ${money(m.out)}"></div></div></div>`).join('')}</div>
+      <div style="display:flex;gap:14px">${months.map(m=>`<div style="flex:1;text-align:center;font-size:11px;color:var(--muted);padding-top:4px">${m.l}</div>`).join('')}</div>
+      <div class="legend"><span style="--c:#16a34a">الوارد</span><span style="--c:#f87171">المنصرف + السلف</span></div>
+      <h3 style="margin-top:22px">أين تذهب الأموال</h3>${hbars(Object.entries(outCats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({label:k,value:v,color:'#f87171'})),kfmt)}</div>
+    <div class="card" style="padding:0"><div class="row" style="justify-content:space-between;padding:16px 18px 6px"><h3 style="margin:0">الرواتب والسلف</h3><span class="badge" style="background:${paidThisMonth?'#16a34a18':'#d9770618'};color:${paidThisMonth?'#16a34a':'#d97706'}">${paidThisMonth?'تم صرف رواتب هذا الشهر':'رواتب هذا الشهر لم تُصرف بعد'}</span></div>
+      <table><thead><tr><th>الموظف</th><th class="num">الراتب</th><th class="num">سلف قائمة</th><th class="num">% من الراتب</th></tr></thead><tbody>
+      ${S.agents.map(a=>{const o=adv[a.name]||0;const p=a.salary?Math.round(o/a.salary*100):0;return `<tr class="click" onclick="openAgent('${a.id}')"><td><b>${esc(a.name)}</b><div class="muted" style="font-size:12px">${esc(a.title||'')}</div></td><td class="num">${money(a.salary)}</td><td class="num" style="color:${o?'#d97706':'inherit'}">${o?money(o):'—'}</td><td class="num" style="color:${p>S.settings.maxAdvancePct?'#dc2626':'inherit'}">${o?p+'%':'—'}</td></tr>`}).join('')}
+      <tr><td><b>الإجمالي</b></td><td class="num"><b>${money(totalSal)}</b></td><td class="num"><b>${money(t.outstanding)}</b></td><td></td></tr></tbody></table>
+      <div class="row" style="padding:12px 18px;font-size:12px"><span class="muted">الحد الأقصى للسلف كنسبة من الراتب:</span><input type="number" style="width:80px" value="${S.settings.maxAdvancePct}" onchange="S.settings.maxAdvancePct=+this.value||0;save();render()"><span class="muted">%</span></div></div>
+  </div>
+  <div class="toolbar" style="margin-top:18px"><b>دفتر الحركات</b><div class="tabs">${[['','الكل'],...Object.entries(S.lists.finTypes)].map(([k,v])=>`<button class="${UI.finType===k?'on':''}" onclick="UI.finType='${k}';render()">${esc(v)}</button>`).join('')}</div></div>
+  ${tbl('ledger',F)}`;
+};
+function delFin(id){if(!confirm('هل تريد حذف هذه الحركة؟'))return;S.finance=S.finance.filter(f=>f.id!==id);save();render()}
+function openPayroll(){
+  const adv=advOutstanding();const mk=monthKey();const already=S.finance.some(f=>f.payroll===mk);
+  const mName=new Date().toLocaleString(LOC,{month:'long',year:'numeric'});
+  const rows=S.agents.filter(a=>+a.salary>0);
+  openModal(`<div class="mh">صرف رواتب — ${mName} <button class="x" onclick="closeModal()">×</button></div><div class="mb">
+    ${already?'<div class="note warn">⚠ تم تسجيل صرف رواتب لهذا الشهر من قبل. الصرف مرة أخرى سيُسجل حركة جديدة.</div>':''}
+    <table style="margin-top:10px"><thead><tr><th>الموظف</th><th class="num">الراتب</th><th class="num">سلف قائمة</th><th class="num">خصم من السلفة</th><th class="num">الصافي</th></tr></thead><tbody>
+    ${rows.map(a=>{const o=Math.max(0,adv[a.name]||0);const def=Math.min(o,Math.round(a.salary*0.5));return `<tr><td><b>${esc(a.name)}</b><div class="muted" style="font-size:12px">${esc(a.title||'')}</div></td><td class="num">${money(a.salary)}</td><td class="num">${o?money(o):'—'}</td><td class="num"><input type="number" id="pd_${a.id}" value="${def}" min="0" max="${o}" style="width:110px" ${o?'':'disabled'} oninput="payCalc()"></td><td class="num" id="pn_${a.id}"></td></tr>`}).join('')}
+    <tr><td><b>الإجمالي</b></td><td class="num"><b>${money(rows.reduce((s,a)=>s+ +a.salary,0))}</b></td><td></td><td class="num" id="pd_tot"></td><td class="num" id="pn_tot"></td></tr></tbody></table>
+    <div class="note">سيتم تسجيل إجمالي الرواتب كـ«${esc(FT('out'))}» وتسجيل كل خصم كـ«${esc(FT('repay'))}» للموظف. الأثر على النقدية = الصافي المدفوع.</div>
+  </div><div class="mf"><button class="btn" onclick="closeModal()">إلغاء</button><button class="btn pri" onclick="runPayroll()">تأكيد الصرف</button></div>`,'m:payroll',true);payCalc()}
+function payCalc(){let td=0,tn=0;S.agents.filter(a=>+a.salary>0).forEach(a=>{const i=$('#pd_'+a.id);const ded=Math.min(+i.value||0,+i.max||0);td+=ded;const net=a.salary-ded;tn+=net;$('#pn_'+a.id).textContent=money(net)});$('#pd_tot').textContent=money(td);$('#pn_tot').innerHTML='<b>'+money(tn)+'</b>'}
+function runPayroll(){
+  const mk=monthKey();const now=new Date().toISOString();const rows=S.agents.filter(a=>+a.salary>0);const total=rows.reduce((s,a)=>s+ +a.salary,0);
+  const outCat=LS().finCats.out.find(c=>c.includes('رواتب'))||LS().finCats.out[0];const repCat=LS().finCats.repay[0];
+  const mName=new Date().toLocaleString(LOC,{month:'long',year:'numeric'});
+  S.finance.push({id:uid(),date:now,type:'out',category:outCat,amount:total,party:'كشف الرواتب',note:'رواتب '+mName,payroll:mk});
+  let n=0;rows.forEach(a=>{const i=$('#pd_'+a.id);const ded=Math.min(+i.value||0,+i.max||0);if(ded>0){n++;S.finance.push({id:uid(),date:now,type:'repay',category:repCat,amount:ded,party:a.name,note:'خصم من راتب '+mName})}});
+  save();closeModal();render();toast(`تم صرف رواتب ${rows.length} موظف${n?` مع خصم سلف لـ ${n}`:''}`)}
+
+/* ---- التقارير ---- */
+VIEWS.reports=()=>{
+  const LV=visibleLeads();const allSrc=[...new Set(LV.map(l=>l.source))];
+  const srcRows=allSrc.map(s=>{const L=LV.filter(l=>l.source===s);const ids=new Set(L.map(l=>l.id));const A=S.apps.filter(a=>ids.has(a.leadId));const cs=S.campaigns.filter(c=>c.channel===s);const bud=cs.reduce((x,c)=>x+c.budget,0);
+    const st=A.filter(a=>isSettled(a.status));return {s,leads:L.length,elig:L.filter(l=>l.eligibility===E_OK).length,apps:A.length,settled:st.length,amt:st.reduce((x,a)=>x+a.amount,0),cpl:cs.length?bud/Math.max(1,L.length):null,cps:cs.length&&st.length?bud/st.length:null}}).sort((a,b)=>b.leads-a.leads);
+  const team=role()==='supervisor'?S.agents.filter(a=>subtree(curUser().id).includes(a.id)):S.agents;
+  const agRows=team.filter(a=>S.leads.some(l=>l.agentId===a.id)||a.available).map(a=>{const L=S.leads.filter(l=>l.agentId===a.id);const ids=new Set(L.map(l=>l.id));const A=S.apps.filter(x=>ids.has(x.leadId));const e=L.filter(l=>l.eligibility===E_OK).length,ie=L.filter(l=>l.eligibility===E_NO).length;
+    const calls=L.flatMap(l=>l.calls);const resp=L.filter(l=>l.calls.length).map(l=>(d(l.calls[0].at)-d(l.createdAt))/36e5).filter(x=>x>=0);
+    const st=A.filter(x=>isSettled(x.status));
+    return {n:a.name,mgr:byId(S.agents,a.managerId)?.name||'—',sal:+a.salary||0,leads:L.length,calls:calls.length,e,rate:pct(e,e+ie),apps:A.length,settled:st.length,vol:st.reduce((s,x)=>s+x.amount,0),resp:resp.length?resp.reduce((s,x)=>s+x,0)/resp.length:0}}).sort((a,b)=>b.settled-a.settled);
+  const sups=S.agents.filter(a=>a.role==='supervisor').map(s=>{const t=new Set(subtree(s.id));const L=S.leads.filter(l=>t.has(l.agentId));const ids=new Set(L.map(l=>l.id));const A=S.apps.filter(a=>ids.has(a.leadId));const st=A.filter(a=>isSettled(a.status));
+    return {n:s.name,size:t.size-1,leads:L.length,apps:A.length,settled:st.length,vol:st.reduce((x,a)=>x+a.amount,0)}});
+  const VA=visibleApps();
+  const aging=ST().filter(s=>!['settled','rejected'].includes(s.role)).map(s=>{const A=VA.filter(a=>a.status===s.id);const dd=A.map(a=>(Date.now()-d(a.history.at(-1).at))/864e5);return {label:s.name,value:dd.length?dd.reduce((x,y)=>x+y,0)/dd.length:0,color:s.color,n:A.length}}).filter(r=>r.n);
+  const outc={};LV.forEach(l=>l.calls.forEach(c=>{const k=ocName(c.outcome);outc[k]=(outc[k]||0)+1}));
+  const best=srcRows.filter(r=>r.leads>=10).sort((a,b)=>(b.settled/b.leads)-(a.settled/a.leads))[0];
+  const stuck=aging.slice().sort((a,b)=>b.value-a.value)[0];
+  const topAg=agRows[0];const unc=LV.filter(l=>l.agentId&&!l.calls.length).length;const showSal=canSee('emp.salary');
+  return `<div class="top"><div><h1>${esc(navL('reports'))}</h1><div class="sub">حتى تاريخ ${new Date().toLocaleDateString(LOC,{day:'numeric',month:'long',year:'numeric'})} · ${role()==='supervisor'?'بيانات فريقك':'كل بيانات النظام'}</div></div><button class="btn" onclick="exportCSV()">⬇ تصدير العملاء (CSV)</button></div>
+  <div class="grid g3">
+    <div class="card"><h3>💡 أفضل مصدر</h3>${best?`<b>${esc(best.s)}</b> يحوّل ${(best.settled/best.leads*100).toFixed(1)}% من العملاء إلى ملفات مصروفة — ${best.settled} من ${best.leads}.`:'لا توجد بيانات كافية'}</div>
+    <div class="card"><h3>⏳ نقطة الاختناق</h3>${stuck?`الملفات في حالة <b>${esc(stuck.label)}</b> تنتظر ${stuck.value.toFixed(1)} يوم في المتوسط (${stuck.n} ملف). ابدأ بمتابعتها.`:'لا توجد ملفات مفتوحة'}</div>
+    <div class="card"><h3>📞 فجوة التغطية</h3><b>${unc}</b> عميل مُسند لم يتم الاتصال به إطلاقاً.${topAg?` الأعلى في الصرف: <b>${esc(topAg.n)}</b> بعدد ${topAg.settled} ملف.`:''}</div>
+  </div>
+  ${role()==='admin'&&sups.length?`<div class="card" style="margin-top:16px;padding:0"><h3 style="padding:16px 18px 0">أداء الفرق (حسب المشرف)</h3><table><thead><tr><th>المشرف</th><th class="num">حجم الفريق</th><th class="num">العملاء</th><th class="num">الطلبات</th><th class="num">تم الصرف</th><th class="num">حجم المصروف</th></tr></thead><tbody>
+    ${sups.map(r=>`<tr><td><b>${esc(r.n)}</b></td><td class="num">${r.size}</td><td class="num">${r.leads}</td><td class="num">${r.apps}</td><td class="num">${r.settled}</td><td class="num">${amt(r.vol)}</td></tr>`).join('')}</tbody></table></div>`:''}
+  <div class="card" style="margin-top:16px;padding:0"><h3 style="padding:16px 18px 0">أداء المصادر والحملات</h3><div style="overflow:auto"><table><thead><tr><th>المصدر</th><th class="num">العملاء</th><th class="num">% ${esc(eligLabel(E_OK))}</th><th class="num">الطلبات</th><th class="num">تم الصرف</th><th class="num">حجم المصروف</th><th class="num">تكلفة العميل</th><th class="num">تكلفة الملف المصروف</th></tr></thead><tbody>
+    ${srcRows.map(r=>`<tr><td><b>${esc(r.s)}</b></td><td class="num">${r.leads}</td><td class="num">${pct(r.elig,r.leads)}%</td><td class="num">${r.apps}</td><td class="num">${r.settled}</td><td class="num">${amt(r.amt)}</td><td class="num">${r.cpl!=null&&canSee('camp.budget')?money(r.cpl):'—'}</td><td class="num">${r.cps!=null&&canSee('camp.budget')?money(r.cps):'—'}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="card" style="margin-top:16px;padding:0"><h3 style="padding:16px 18px 0">أداء المناديب</h3><div style="overflow:auto"><table><thead><tr><th>الموظف</th><th>المدير المباشر</th><th class="num">العملاء</th><th class="num">المكالمات</th><th class="num">مكالمات لكل عميل</th><th class="num">متوسط وقت أول مكالمة (ساعة)</th><th class="num">نسبة الأهلية</th><th class="num">الطلبات</th><th class="num">تم الصرف</th>${showSal?'<th class="num">حجم المصروف ÷ الراتب</th>':''}</tr></thead><tbody>
+    ${agRows.map(r=>`<tr><td><b>${esc(r.n)}</b></td><td class="muted">${esc(r.mgr)}</td><td class="num">${r.leads}</td><td class="num">${r.calls}</td><td class="num">${(r.calls/Math.max(1,r.leads)).toFixed(1)}</td><td class="num">${r.resp.toFixed(1)}</td><td class="num">${r.rate}%</td><td class="num">${r.apps}</td><td class="num">${r.settled}</td>${showSal?`<td class="num">${r.sal?(r.vol/r.sal).toFixed(1)+'×':'—'}</td>`:''}</tr>`).join('')}</tbody></table></div></div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>متوسط الأيام في الحالة الحالية (ملفات مفتوحة)</h3>${hbars(aging,v=>v.toFixed(1)+' يوم')}</div>
+    <div class="card"><h3>نتائج المكالمات</h3>${hbars(Object.entries(outc).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({label:k,value:v,color:'#0ea5e9'})))}</div>
+  </div>`;
+};
+function downloadCSV(rows,name){const csv=rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=name;a.click()}
+function exportCSV(){
+  const rows=[['الاسم','الموبايل','المصدر','المندوب','الأهلية','عدد المكالمات','البرنامج','الحالة','المبلغ','تاريخ الإضافة']];
+  visibleLeads().forEach(l=>{const a=appOf(l.id);rows.push([l.name,l.mobile,l.source,byId(S.agents,l.agentId)?.name||'',eligLabel(l.eligibility),l.calls.length,a?byId(S.programs,a.programId)?.name:'',a?stName(a.status):'',a?.amount||'',l.createdAt.slice(0,10)])});
+  downloadCSV(rows,'leads_export.csv')}
+
+/* ================= ملاحظات التطوير ================= */
+function ctxKey(){return CTX.modal||CTX.drawer||'p:'+UI.view}
+function ctxLabel(k){if(k.startsWith('p:'))return 'صفحة: '+navL(k.slice(2));return CTX_LABELS[k]||k}
+const cmtsFor=k=>(S.comments||[]).filter(c=>c.ctx===k);
+function updateFab(){const k=ctxKey();const n=cmtsFor(k).filter(c=>!c.done).length;
+  $('#fab').innerHTML=`💬 ملاحظات${n?`<span class="c">${n}</span>`:''}`;$('#fab').title='أضف ملاحظة على: '+ctxLabel(k);
+  if(CP_OPEN)renderCPanel()}
+function toggleComments(){CP_OPEN=!CP_OPEN;$('#cpanel').classList.toggle('show',CP_OPEN);if(CP_OPEN){renderCPanel();setTimeout(()=>$('#cpt')?.focus(),50)}}
+function cmtHTML(c,showCtx){return `<div class="cmt ${c.done?'done':''}"><div class="tx">${esc(c.text).replace(/\n/g,'<br>')}</div>${showCtx?`<div class="muted" style="font-size:11.5px;margin-top:4px">📍 ${esc(ctxLabel(c.ctx))}</div>`:''}
+  <div class="mt"><span>${esc(c.author)} · ${fdt(c.at)}</span><span class="row" style="gap:4px"><button class="btn sm ${c.done?'':'good'}" onclick="cmtDone('${c.id}')">${c.done?'↺ إعادة فتح':'✓ تم'}</button><button class="btn sm ghost" onclick="cmtDel('${c.id}')">✕</button></span></div></div>`}
+function renderCPanel(){const k=ctxKey();const list=cmtsFor(k).slice().sort((a,b)=>a.done-b.done||d(b.at)-d(a.at));
+  $('#cpanel').innerHTML=`<div class="ch"><div class="row" style="justify-content:space-between"><b>💬 ملاحظات التطوير</b><button class="x" onclick="toggleComments()">×</button></div><div class="muted" style="font-size:12px;margin-top:4px">على: <b style="color:var(--ink)">${esc(ctxLabel(k))}</b></div></div>
+  <div class="cb"><textarea id="cpt" placeholder="اكتب ملاحظة أو اقتراح تحسين لهذه الشاشة…"></textarea>
+  <div class="row" style="justify-content:space-between;margin-top:6px"><span class="muted" style="font-size:11.5px">باسم: ${esc(curUser()?.name||'')}</span><button class="btn pri sm" onclick="cmtAdd()">إضافة الملاحظة</button></div>
+  ${list.map(c=>cmtHTML(c)).join('')||'<div class="muted" style="font-size:12.5px;margin-top:12px">لا توجد ملاحظات على هذه الشاشة بعد.</div>'}
+  <div style="margin-top:12px;text-align:center"><a style="cursor:pointer;color:var(--accent);font-size:12.5px" onclick="CP_OPEN=false;$('#cpanel').classList.remove('show');closeAll();go('feedback')">عرض كل الملاحظات (${(S.comments||[]).length}) ←</a></div></div>`}
+function cmtAdd(){const t=$('#cpt').value.trim();if(!t)return toast('اكتب الملاحظة أولاً');S.comments=S.comments||[];
+  S.comments.push({id:uid(),ctx:ctxKey(),text:t,author:curUser()?.name||'—',at:new Date().toISOString(),done:false});save();renderNav();updateFab();renderCPanel();toast('تمت إضافة الملاحظة')}
+function cmtDone(id){const c=byId(S.comments,id);c.done=!c.done;save();renderNav();updateFab();if(UI.view==='feedback')render()}
+function cmtDel(id){if(!confirm('حذف الملاحظة؟'))return;S.comments=S.comments.filter(c=>c.id!==id);save();renderNav();updateFab();if(UI.view==='feedback')render()}
+VIEWS.feedback=()=>{
+  const all=S.comments||[];let L=all.slice();
+  if(UI.fbFilter==='open')L=L.filter(c=>!c.done);if(UI.fbFilter==='done')L=L.filter(c=>c.done);
+  if(UI.fbCtx)L=L.filter(c=>c.ctx===UI.fbCtx);
+  L.sort((a,b)=>d(b.at)-d(a.at));
+  const ctxs=[...new Set(all.map(c=>c.ctx))];const byCtx={};all.filter(c=>!c.done).forEach(c=>byCtx[ctxLabel(c.ctx)]=(byCtx[ctxLabel(c.ctx)]||0)+1);
+  return `<div class="top"><div><h1>${esc(navL('feedback'))}</h1><div class="sub">كل الملاحظات المسجلة على الشاشات والنوافذ — لمراجعتها معاً بعد الانتهاء. استخدم زر «💬 ملاحظات» أسفل الشاشة لإضافة ملاحظة على أي شاشة أو نافذة.</div></div><button class="btn" onclick="exportComments()">⬇ تصدير (CSV)</button></div>
+  <div class="grid g4">${kpi('إجمالي الملاحظات',all.length)}${kpi('مفتوحة',all.filter(c=>!c.done).length)}${kpi('تم تنفيذها',all.filter(c=>c.done).length)}${kpi('شاشات عليها ملاحظات',ctxs.length)}</div>
+  <div class="grid" style="grid-template-columns:minmax(0,2fr) minmax(260px,1fr);align-items:start;margin-top:16px">
+    <div><div class="toolbar"><div class="tabs">${[['open','مفتوحة'],['done','تم'],['all','الكل']].map(([k,v])=>`<button class="${UI.fbFilter===k?'on':''}" onclick="UI.fbFilter='${k}';render()">${v}</button>`).join('')}</div>
+      <select onchange="UI.fbCtx=this.value;render()"><option value="">كل الشاشات</option>${ctxs.map(k=>`<option value="${esc(k)}" ${UI.fbCtx===k?'selected':''}>${esc(ctxLabel(k))}</option>`).join('')}</select></div>
+      ${L.map(c=>cmtHTML(c,true)).join('')||'<div class="card muted">لا توجد ملاحظات هنا. افتح أي شاشة أو نافذة واضغط «💬 ملاحظات».</div>'}</div>
+    <div class="card"><h3>الملاحظات المفتوحة حسب الشاشة</h3>${Object.keys(byCtx).length?hbars(Object.entries(byCtx).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({label:k,value:v,color:'#f59e0b'}))):'<div class="muted">لا يوجد</div>'}</div>
+  </div>`;
+};
+function exportComments(){downloadCSV([['المكان','الملاحظة','الكاتب','التاريخ','الحالة'],...(S.comments||[]).map(c=>[ctxLabel(c.ctx),c.text,c.author,c.at.slice(0,16).replace('T',' '),c.done?'تم':'مفتوحة'])],'feedback.csv')}
+
+/* ================= النوافذ واللوحات الجانبية ================= */
+function openDrawer(h,key){$('#drawer').innerHTML=h;$('#drawer').classList.add('show');$('#ov').classList.add('show');CTX.drawer=key;updateFab()}
+function openModal(h,key,wide){const m=$('#modal');m.innerHTML=h;m.classList.toggle('wide',!!wide);m.classList.add('show');$('#ov').classList.add('show');CTX.modal=key;updateFab()}
+function closeAll(){['#drawer','#modal','#ov'].forEach(s=>$(s).classList.remove('show'));CTX={modal:null,drawer:null};updateFab()}
+function closeModal(){$('#modal').classList.remove('show');CTX.modal=null;if(!$('#drawer').classList.contains('show'))$('#ov').classList.remove('show');updateFab()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(CP_OPEN)toggleComments();else closeAll()}});
+
+/* ---- لوحة العميل ---- */
+function openLead(id){
+  const l=byId(S.leads,id);const ap=appOf(id);const ag=byId(S.agents,l.agentId);
+  openDrawer(`<div class="dh"><div><div style="font-size:18px;font-weight:700">${esc(l.name)}</div><div class="muted" style="margin-top:4px">${leadMob(l)} · ${eligBadge(l.eligibility)}</div></div><div class="row"><button class="btn sm" onclick="openEditLead('${l.id}')">✎ تعديل</button><button class="x" onclick="closeAll()">×</button></div></div>
+  <div class="db">
+    <div class="sect"><h4>البيانات</h4><div class="kv">${canSee('lead.source')?`<div>المصدر</div><div>${esc(l.source)}</div>`:''}<div>الحملة</div><div>${esc(byId(S.campaigns,l.campaignId)?.name||'—')}</div>${canSee('lead.salary')?`<div>الراتب الشهري</div><div>${l.salary?money(l.salary):'—'}</div>`:''}<div>تاريخ الإضافة</div><div>${fdt(l.createdAt)}</div>
+      <div>المندوب</div><div>${isSup()?`<select onchange="assign('${l.id}',this.value)" style="padding:4px 8px"><option value="">غير مُسند</option>${S.agents.filter(a=>a.role==='agent'||a.id===l.agentId).map(a=>`<option value="${a.id}" ${a.id===l.agentId?'selected':''}>${esc(a.name)}${a.available?'':' (متوقف)'}</option>`).join('')}</select>`:esc(ag?.name||'—')}</div></div></div>
+    <div class="sect"><h4>تسجيل مكالمة متابعة</h4>
+      <div class="pill-row">${OC().map(o=>`<button class="btn sm" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('pri'));this.classList.add('pri');document.getElementById('co').value='${o.id}'">${esc(o.name)}</button>`).join('')}</div>
+      <input type="hidden" id="co"><textarea id="cn" placeholder="ملاحظات المكالمة (تم تأكيد الراتب، طلب مستندات…)" style="margin-top:8px"></textarea>
+      <div class="row" style="margin-top:8px;justify-content:space-between"><button class="btn pri" onclick="logCall('${l.id}')">حفظ المكالمة</button>
+      <div class="row"><span class="muted" style="font-size:12px">القرار:</span><button class="btn sm good" onclick="setElig('${l.id}',E_OK)">✓ ${esc(eligLabel(E_OK))}</button><button class="btn sm bad" onclick="setElig('${l.id}',E_NO)">✕ ${esc(eligLabel(E_NO))}</button></div></div>
+    </div>
+    ${isSup()?`<div class="sect"><h4>المشرف — الربط ببرنامج</h4>${ap?`<div class="card" style="padding:12px"><div class="row" style="justify-content:space-between"><div><b>${esc(byId(S.programs,ap.programId)?.name)}</b><div class="muted" style="font-size:12px">${amt(ap.amount)}</div></div>${statBadge(ap.status)}</div><button class="btn sm" style="margin-top:10px" onclick="openApp('${ap.id}')">فتح الطلب ←</button></div>`
+      :l.eligibility===E_OK?mapForm(l):`<div class="note warn">يجب أن يحدد المندوب أن العميل <b>${esc(eligLabel(E_OK))}</b> قبل ربطه بأي برنامج.</div>`}</div>`:''}
+    <div class="sect"><h4>سجل المكالمات (${l.calls.length})</h4>${l.calls.length?`<div class="tl">${l.calls.slice().reverse().map(c=>`<div class="it"><div><b>${esc(ocName(c.outcome))}</b>${c.note?' — '+esc(c.note):''}</div><div class="t">${fdt(c.at)} · ${esc(byId(S.agents,c.by)?.name||c.by||'')}</div></div>`).join('')}</div>`:'<div class="muted">لا توجد مكالمات بعد</div>'}</div>
+  </div>`,'d:lead');
+}
+function openEditLead(id){const l=byId(S.leads,id);
+  openModal(`<div class="mh">تعديل بيانات العميل <button class="x" onclick="closeModal()">×</button></div><div class="mb">
+    <label>الاسم</label><input id="eln" value="${esc(l.name)}"><label>الموبايل</label><input id="elm" class="ltr" value="${esc(l.mobile)}">
+    <label>الراتب الشهري (ج.م)</label><input id="els" type="number" value="${l.salary||''}">
+    <label>المصدر</label><input id="elsrc" value="${esc(l.source)}" list="srcl"><datalist id="srcl">${[...LS().manualSources,...LS().channels].map(s=>`<option>${esc(s)}`).join('')}</datalist>
+  </div><div class="mf"><button class="btn bad" style="margin-inline-end:auto" onclick="delLead('${id}')">حذف العميل</button><button class="btn" onclick="closeModal()">إلغاء</button><button class="btn pri" onclick="saveEditLead('${id}')">حفظ</button></div>`,'m:editLead')}
+function saveEditLead(id){const l=byId(S.leads,id);const name=$('#eln').value.trim(),m=normMobile($('#elm').value);
+  if(!name)return toast('الاسم مطلوب');if(!validMobile(m))return toast('رقم الموبايل غير صحيح');const dup=S.leads.find(x=>x.mobile===m&&x.id!==id);if(dup)return toast(`رقم مكرر — مسجل باسم ${dup.name}`);
+  Object.assign(l,{name,mobile:m,salary:+$('#els').value||0,source:$('#elsrc').value.trim()||l.source});save();closeModal();render();openLead(id);toast('تم حفظ التعديلات')}
+function delLead(id){if(!confirm('حذف العميل وكل مكالماته وطلبه نهائياً؟'))return;S.leads=S.leads.filter(l=>l.id!==id);S.apps=S.apps.filter(a=>a.leadId!==id);save();closeAll();render();toast('تم حذف العميل')}
+function mapForm(l){const fit=S.programs.filter(p=>!l.salary||l.salary>=p.minSalary);
+  return `<label>البرنامج</label><select id="mp">${S.programs.map(p=>`<option value="${p.id}">${esc(p.name)} — ${esc(p.bank)}${fit.includes(p)?'':' (الراتب أقل من الحد الأدنى)'}</option>`).join('')}</select>
+  <label>المبلغ المطلوب (ج.م)</label><input id="ma" type="number" value="150000">
+  <button class="btn pri" style="margin-top:10px" onclick="mapLead('${l.id}')">إنشاء طلب (${esc(startStatus().name)})</button>
+  <div class="muted" style="font-size:12px;margin-top:6px">${fit.length} من ${S.programs.length} برامج تناسب راتب هذا العميل.</div>`}
+function assign(id,aid){const l=byId(S.leads,id);l.agentId=aid||null;save();render();toast('تم تغيير المندوب')}
+function logCall(id){const o=$('#co').value;if(!o)return toast('اختر نتيجة المكالمة أولاً');const l=byId(S.leads,id);
+  l.calls.push({at:new Date().toISOString(),outcome:o,note:$('#cn').value.trim(),by:UI.userId});
+  if(ocEffect(o)==='negative'&&l.eligibility===E_NEW)l.eligibility=E_NO;
+  save();render();openLead(id);toast('تم تسجيل المكالمة')}
+function setElig(id,e){const l=byId(S.leads,id);l.eligibility=e;save();render();openLead(id);toast(`تم التحديد: ${eligLabel(e)}`)}
+function mapLead(id){const amt=+$('#ma').value;if(!amt)return toast('أدخل المبلغ');const now=new Date().toISOString();const s0=startStatus();
+  S.apps.push({id:uid(),leadId:id,programId:$('#mp').value,amount:amt,status:s0.id,history:[{status:s0.id,at:now,note:'تم الربط ببرنامج',by:curUser()?.name||''}],createdAt:now});
+  save();render();openLead(id);toast('تم إنشاء الطلب — الحالة: '+s0.name)}
+function openMapPicker(){const ids=new Set(visibleLeads().map(l=>l.id));const L=S.leads.filter(l=>ids.has(l.id)&&l.eligibility===E_OK&&!appOf(l.id));
+  openModal(`<div class="mh">عملاء مؤهلون بانتظار الربط ببرنامج <button class="x" onclick="closeModal()">×</button></div><div class="mb">${L.length?`<table>${L.map(l=>`<tr class="click" onclick="closeModal();openLead('${l.id}')"><td><b>${esc(l.name)}</b><div class="muted" style="font-size:12px">${leadMob(l)} · ${esc(l.source)}</div></td><td class="num">${l.salary&&canSee('lead.salary')?money(l.salary):''}</td></tr>`).join('')}</table>`:'<div class="muted" style="padding:20px 0">لا يوجد عملاء مؤهلون بانتظار الربط — تم ربط الجميع.</div>'}</div>`,'m:mapPicker')}
+
+/* ---- لوحة الطلب ---- */
+function openApp(id){
+  const a=byId(S.apps,id),l=byId(S.leads,a.leadId),p=byId(S.programs,a.programId);
+  openDrawer(`<div class="dh"><div><div style="font-size:18px;font-weight:700">${esc(l.name)}</div><div class="muted" style="margin-top:4px">${esc(p?.name)} · ${esc(p?.bank)}</div></div><button class="x" onclick="closeAll()">×</button></div>
+  <div class="db">
+    <div class="sect"><div class="row" style="justify-content:space-between"><div style="font-size:24px;font-weight:700">${amt(a.amount)}</div>${statBadge(a.status)}</div></div>
+    <div class="sect"><h4>مراحل الطلب</h4><div class="pill-row">${ST().map(s=>{const done=a.history.some(h=>h.status===s.id);const cur=s.id===a.status;return `<span class="badge" style="background:${cur?s.color:done?s.color+'22':'#f1f2f6'};color:${cur?'#fff':done?s.color:'#9aa1b2'}">${esc(s.name)}</span>`}).join('')}</div></div>
+    ${isSup()?`<div class="sect"><h4>تحديث الطلب</h4><label>الحالة</label><select id="ns">${ST().map(s=>`<option value="${s.id}" ${s.id===a.status?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
+      <div class="g2f"><div><label>البرنامج</label><select id="np">${S.programs.map(x=>`<option value="${x.id}" ${x.id===a.programId?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>${canSee('app.amount')?`<div><label>المبلغ</label><input id="na" type="number" value="${a.amount}"></div>`:`<input id="na" type="hidden" value="${a.amount}">`}</div>
+      <textarea id="nn" placeholder="ملاحظة — مثلاً: خطاب جهة العمل ناقص، رقم مرجعي من البنك…" style="margin-top:8px"></textarea>
+      <button class="btn pri" style="margin-top:8px" onclick="setStatus('${a.id}')">حفظ التحديث</button></div>`:''}
+    <div class="sect"><h4>العميل</h4><div class="kv"><div>الموبايل</div><div>${leadMob(l)}</div><div>المصدر</div><div>${esc(l.source)}</div><div>المندوب</div><div>${esc(byId(S.agents,l.agentId)?.name||'—')}</div>${canSee('lead.salary')?`<div>الراتب</div><div>${money(l.salary)}</div>`:''}</div><button class="btn sm" style="margin-top:10px" onclick="openLead('${l.id}')">فتح ملف العميل ←</button></div>
+    <div class="sect"><h4>سجل الحالات</h4><div class="tl">${a.history.slice().reverse().map(h=>`<div class="it" style="--c:${stColor(h.status)}"><div><b>${esc(stName(h.status))}</b>${h.note?' — '+esc(h.note):''}</div><div class="t">${fdt(h.at)} · ${esc(h.by||'')}</div></div>`).join('')}</div></div>
+  </div>`,'d:app');
+}
+function setStatus(id){const a=byId(S.apps,id);const s=$('#ns').value,n=$('#nn').value.trim(),p=$('#np').value,amt=+$('#na').value||a.amount;
+  if(s===a.status&&!n&&p===a.programId&&amt===a.amount)return toast('لم يتم تغيير شيء');
+  const extra=[];if(p!==a.programId)extra.push('تغيير البرنامج إلى '+byId(S.programs,p).name);if(amt!==a.amount)extra.push('تعديل المبلغ إلى '+money(amt));
+  a.programId=p;a.amount=amt;a.history.push({status:s,at:new Date().toISOString(),note:[n,...extra].filter(Boolean).join(' · '),by:curUser()?.name||''});
+  a.status=s;save();render();openApp(id);toast('تم التحديث — '+stName(s))}
+
+/* ---- إضافة عميل ---- */
+function srcOptions(sel){return S.campaigns.map(c=>`<option value="c:${c.id}" ${sel===c.id?'selected':''}>${esc(c.name)} (${esc(c.channel)})</option>`).join('')+LS().manualSources.map(s=>`<option value="o:${esc(s)}">${esc(s)}</option>`).join('')+`<option value="custom">مصدر آخر…</option>`}
+function resolveSrc(v,custom){if(v.startsWith('c:')){const c=byId(S.campaigns,v.slice(2));return {campaignId:c.id,source:c.channel}}if(v==='custom')return {campaignId:null,source:custom||'أخرى'};return {campaignId:null,source:v.slice(2)}}
+function openAddLead(){
+  openModal(`<div class="mh">عميل جديد <button class="x" onclick="closeModal()">×</button></div><div class="mb">
+    <label>الاسم بالكامل *</label><input id="ln"><label>رقم الموبايل *</label><input id="lm" class="ltr" placeholder="01xxxxxxxxx">
+    <label>الراتب الشهري (ج.م)</label><input id="ls" type="number">
+    <label>المصدر</label><select id="lsrc" onchange="document.getElementById('lcw').style.display=this.value==='custom'?'block':'none'">${srcOptions()}</select>
+    <div id="lcw" style="display:none"><label>اسم المصدر</label><input id="lcs"></div>
+    <div class="note">${role()==='agent'?'سيتم إسناد العميل إليك.':S.settings.autoRoute?'سيتم توزيع هذا العميل تلقائياً على موظف متاح.':'التوزيع التلقائي متوقف — سيبقى العميل غير مُسند.'}</div>
+  </div><div class="mf"><button class="btn" onclick="closeModal()">إلغاء</button><button class="btn pri" onclick="saveLead()">حفظ العميل</button></div>`,'m:addLead')}
+function saveLead(){const name=$('#ln').value.trim(),m=normMobile($('#lm').value);
+  if(!name)return toast('الاسم مطلوب');if(!validMobile(m))return toast('أدخل رقم موبايل صحيح');
+  const dup=S.leads.find(l=>l.mobile===m);if(dup)return toast(`رقم مكرر — مسجل باسم ${dup.name}`);
+  const src=resolveSrc($('#lsrc').value,$('#lcs').value.trim());
+  const l={id:uid(),name,mobile:m,...src,agentId:role()==='agent'?UI.userId:(S.settings.autoRoute?pickAgent():null),eligibility:E_NEW,salary:+$('#ls').value||0,calls:[],createdAt:new Date().toISOString()};
+  S.leads.push(l);save();closeModal();render();toast(`تم حفظ العميل${l.agentId?' ← '+byId(S.agents,l.agentId).name:''}`)}
+
+/* ---- رفع ملف إكسل ---- */
+let UP=null;
+const NAME_KEYS=['name','full name','fullname','client','customer','lead','الاسم','اسم','الإسم','العميل'];
+const MOB_KEYS=['mobile','phone','mob','cell','number','tel','whatsapp','موبايل','محمول','رقم','تليفون','هاتف','الموبايل','واتساب'];
+function openUpload(cid){UP=null;
+  openModal(`<div class="mh">رفع عملاء من ملف إكسل <button class="x" onclick="closeModal()">×</button></div><div class="mb">
+    <label>مصدر هؤلاء العملاء *</label><select id="usrc" onchange="document.getElementById('ucw').style.display=this.value==='custom'?'block':'none'">${srcOptions(cid)}</select>
+    <div id="ucw" style="display:none"><label>اسم المصدر</label><input id="ucs" placeholder="مثال: قائمة شريك — شركة س"></div>
+    <div class="drop"><div style="font-size:28px">📄</div><div>اختر ملف ‎.xlsx‎ أو ‎.xls‎ أو ‎.csv</div><input type="file" accept=".xlsx,.xls,.csv" style="margin-top:10px;width:auto" onchange="parseFile(this.files[0])"></div>
+    <div class="note">يبحث النظام عن عمود <b>الاسم</b> وعمود <b>الموبايل</b> (عناوين عربية أو إنجليزية) ويتجاهل باقي الأعمدة. الأرقام المكررة يتم تخطيها. <a style="cursor:pointer;text-decoration:underline" onclick="sampleFile()">تحميل ملف نموذجي</a></div>
+    <div id="uprev"></div>
+  </div><div class="mf"><button class="btn" onclick="closeModal()">إلغاء</button><button class="btn pri" id="ubtn" disabled onclick="doImport()">استيراد</button></div>`,'m:upload')}
+function sampleFile(){downloadCSV([['الاسم','الموبايل','المدينة'],['كريم عادل','01012345678','القاهرة'],['منى سمير','01198765432','الجيزة'],['عمر نبيل','+201234567890','الإسكندرية'],['بدون رقم','','القاهرة']],'leads_sample.csv')}
+function parseCSV(txt){return txt.replace(/^\ufeff/,'').split(/\r?\n/).filter(r=>r.trim()).map(r=>{const out=[];let cur='',q=false;for(const ch of r){if(ch==='"')q=!q;else if(ch===','&&!q){out.push(cur);cur=''}else cur+=ch}out.push(cur);return out})}
+function parseFile(f){if(!f)return;const rd=new FileReader();
+  const done=rows=>{
+    let hi=-1,ni=-1,mi=-1;
+    for(let r=0;r<Math.min(10,rows.length);r++){const h=rows[r].map(x=>String(x??'').trim().toLowerCase());
+      const n=h.findIndex(x=>NAME_KEYS.some(k=>x===k||x.includes(k)));const m=h.findIndex((x,j)=>j!==n&&MOB_KEYS.some(k=>x===k||x.includes(k)));
+      if(n>-1&&m>-1){hi=r;ni=n;mi=m;break}}
+    if(hi<0){$('#uprev').innerHTML=`<div class="note warn">لم يتم العثور على عمودي الاسم والموبايل. العناوين الموجودة: ${esc((rows[0]||[]).join('، '))}</div>`;return}
+    const existing=new Set(S.leads.map(l=>l.mobile));const seen=new Set();const ok=[],dup=[],bad=[];
+    rows.slice(hi+1).forEach((r,i)=>{const name=String(r[ni]??'').trim(),m=normMobile(r[mi]);if(!name&&!r[mi])return;
+      if(!name||!validMobile(m))bad.push({row:hi+i+2});else if(existing.has(m)||seen.has(m))dup.push({name,m});else{seen.add(m);ok.push({name,mob:m})}});
+    UP={ok,file:f.name};
+    $('#uprev').innerHTML=`<div class="card" style="margin-top:12px;padding:14px"><div class="muted" style="font-size:12px">الأعمدة المكتشفة: <b>${esc(rows[hi][ni])}</b> ← الاسم، <b>${esc(rows[hi][mi])}</b> ← الموبايل</div>
+      <div class="camp-meta" style="margin-top:8px"><div><b style="color:#16a34a">${ok.length}</b>جاهز للاستيراد</div><div><b style="color:#d97706">${dup.length}</b>مكرر (سيتم تخطيه)</div><div><b style="color:#dc2626">${bad.length}</b>صفوف غير صالحة</div></div>
+      ${ok.length?`<table style="margin-top:10px;font-size:12.5px">${ok.slice(0,5).map(x=>`<tr><td>${esc(x.name)}</td><td>${mob(x.mob)}</td></tr>`).join('')}${ok.length>5?`<tr><td colspan=2 class="muted">…و ${ok.length-5} آخرين</td></tr>`:''}</table>`:''}
+      ${bad.length?`<div class="muted" style="font-size:12px;margin-top:8px">غير صالح: ${bad.slice(0,4).map(b=>`صف ${b.row}`).join('، ')}${bad.length>4?'…':''} (اسم ناقص أو رقم غير صحيح)</div>`:''}</div>`;
+    $('#ubtn').disabled=!ok.length;$('#ubtn').textContent=`استيراد ${ok.length} عميل`;
+  };
+  if(/\.csv$/i.test(f.name)){rd.onload=e=>done(parseCSV(e.target.result));rd.readAsText(f)}
+  else if(window.XLSX){rd.onload=e=>{const wb=XLSX.read(e.target.result,{type:'array'});done(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false}))};rd.readAsArrayBuffer(f)}
+  else $('#uprev').innerHTML='<div class="note warn">تعذر تحميل قارئ الإكسل (لا يوجد اتصال بالإنترنت؟). احفظ الملف بصيغة CSV وارفعه.</div>';
+}
+function doImport(){if(!UP)return;const src=resolveSrc($('#usrc').value,$('#ucs').value.trim()||('ملف إكسل: '+UP.file));
+  const now=new Date().toISOString();const per={};
+  UP.ok.forEach(x=>{const aid=role()==='agent'?UI.userId:(S.settings.autoRoute?pickAgent():null);if(aid)per[aid]=(per[aid]||0)+1;S.leads.push({id:uid(),name:x.name,mobile:x.mob,...src,agentId:aid,eligibility:E_NEW,salary:0,calls:[],createdAt:now})});
+  save();closeModal();UI.view='leads';UI.leadTab=E_NEW;UI.src=src.source;render();
+  toast(`تم استيراد ${UP.ok.length} عميل من «${src.source}»`+(Object.keys(per).length?` ← وتوزيعهم على ${Object.keys(per).length} موظف`:''))}
+
+/* ---- نماذج الحملات والفريق والبرامج والحسابات ---- */
+function openCampaign(id){const c=id?byId(S.campaigns,id):{name:'',channel:LS().channels[0]||'',start:new Date().toISOString(),end:daysAgo(-30),budget:10000,status:LS().campStatuses[0]};
+  const chs=[...new Set([...LS().channels,c.channel].filter(Boolean))];const sts=[...new Set([...LS().campStatuses,c.status])];
+  openModal(`<div class="mh">${id?'تعديل':'إنشاء'} حملة <button class="x" onclick="closeModal()">×</button></div><div class="mb">
+    <label>اسم الحملة</label><input id="cnm" value="${esc(c.name)}">
+    <label>القناة / اسم المصدر ${role()==='admin'?`<a class="muted" style="cursor:pointer;font-size:11px" onclick="closeModal();go('lists')">(تعديل القائمة)</a>`:''}</label><select id="cch">${chs.map(x=>`<option ${x===c.channel?'selected':''}>${esc(x)}</option>`).join('')}</select>
+    <div class="g2f"><div><label>تاريخ البداية</label><input id="cst" type="date" value="${c.start.slice(0,10)}"></div><div><label>تاريخ النهاية</label><input id="cen" type="date" value="${c.end.slice(0,10)}"></div></div>
+    <div class="g2f">${canSee('camp.budget')?`<div><label>الميزانية (ج.م)</label><input id="cbu" type="number" value="${c.budget}"></div>`:`<input id="cbu" type="hidden" value="${c.budget}">`}<div><label>الحالة</label><select id="cstt">${sts.map(s=>`<option ${s===c.status?'selected':''}>${esc(s)}</option>`).join('')}</select></div></div>
+  </div><div class="mf">${id?`<button class="btn bad" style="margin-inline-end:auto" onclick="delCampaign('${id}')">حذف</button>`:''}<button class="btn" onclick="closeModal()">إلغاء</button><button class="btn pri" onclick="saveCampaign('${id||''}')">حفظ</button></div>`,'m:campaign')}
+function saveCampaign(id){const v={name:$('#cnm').value.trim(),channel:$('#cch').value,start:new Date($('#cst').value).toISOString(),end:new Date($('#cen').value).toISOString(),budget:+$('#cbu').value||0,status:$('#cstt').value};
+  if(!v.name)return toast('اسم الحملة مطلوب');
+  if(id){const c=byId(S.campaigns,id);if(c.channel!==v.channel)S.leads.forEach(l=>{if(l.campaignId===id)l.source=v.channel});Object.assign(c,v)}else S.campaigns.push({id:uid(),...v});save();closeModal();render();toast('تم حفظ الحملة')}
+function delCampaign(id){const n=S.leads.filter(l=>l.campaignId===id).length;if(!confirm(n?`الحملة مرتبطة بـ ${n} عميل. سيبقى العملاء بنفس المصدر لكن بدون حملة. حذف؟`:'حذف الحملة؟'))return;
+  S.leads.forEach(l=>{if(l.campaignId===id)l.campaignId=null});S.campaigns=S.campaigns.filter(c=>c.id!==id);save();closeModal();render();toast('تم حذف الحملة')}
+
+function openAgent(id,presetMgr){
+  if(role()!=='admin'&&role()!=='supervisor')return;
+  const a=id?byId(S.agents,id):{name:'',title:LS().jobTitles[0]||'',role:'agent',dept:LS().departments[0]||'',managerId:presetMgr||null,mobile:'',email:'',hireDate:new Date().toISOString().slice(0,10),salary:0,notes:'',available:true};
+  const titles=[...new Set([...LS().jobTitles,a.title].filter(Boolean))];const depts=[...new Set([...LS().departments,a.dept].filter(Boolean))];
+  const o=id?(advOutstanding()[a.name]||0):0;const blocked=new Set(id?subtree(id):[]);const ed=role()==='admin';
+  const lnk=ed?`<a class="muted" style="cursor:pointer;font-size:11px" onclick="closeModal();go('lists')">(تعديل القائمة)</a>`:'';
+  openModal(`<div class="mh">${id?'بيانات الموظف':'إضافة موظف'} <button class="x" onclick="closeModal()">×</button></div><div class="mb">
+    <div class="g2f"><div><label>الاسم *</label><input id="agn" value="${esc(a.name)}"></div><div><label>المسمى الوظيفي ${lnk}</label><select id="agt">${titles.map(t=>`<option ${t===a.title?'selected':''}>${esc(t)}</option>`).join('')}</select></div></div>
+    <div class="g2f"><div><label>الصلاحية في النظام</label><select id="agr">${SYS_ROLES.map(r=>`<option value="${r}" ${r===a.role?'selected':''}>${esc(roleL(r))}</option>`).join('')}</select></div><div><label>القسم ${lnk}</label><select id="agd">${depts.map(t=>`<option ${t===a.dept?'selected':''}>${esc(t)}</option>`).join('')}</select></div></div>
+    <label>المدير المباشر (يتبع لـ)</label><select id="agmg"><option value="">— لا يوجد (أعلى الهيكل) —</option>${S.agents.filter(x=>!blocked.has(x.id)).map(x=>`<option value="${x.id}" ${x.id===a.managerId?'selected':''}>${esc(x.name)} — ${esc(x.title||'')}</option>`).join('')}</select>
+    ${canSee('emp.contact')?`<div class="g2f"><div><label>الموبايل</label><input id="agm" class="ltr" value="${esc(a.mobile)}"></div><div><label>البريد الإلكتروني</label><input id="age" type="email" value="${esc(a.email)}"></div></div>`:`<input id="agm" type="hidden" value="${esc(a.mobile)}"><input id="age" type="hidden" value="${esc(a.email)}">`}
+    <div class="g2f"><div><label>تاريخ التعيين</label><input id="agh" type="date" value="${esc(a.hireDate)}"></div><div><label>الراتب الأساسي الشهري (ج.م)</label><input id="ags" type="number" value="${a.salary||''}" ${ed?'':'disabled title="مدير النظام فقط"'}></div></div>
+    <label>ملاحظات</label><textarea id="agno">${esc(a.notes)}</textarea>
+    <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:13px"><input type="checkbox" id="aga" ${a.available?'checked':''}> يستقبل عملاء جدد (يدخل في التوزيع التلقائي)</label>
+    ${id&&kids(id).length?`<div class="note">يتبعه مباشرة: ${kids(id).map(k=>esc(k.name)).join('، ')}</div>`:''}
+    ${id&&o&&ed?`<div class="note warn">سلف قائمة على الموظف: <b>${money(o)}</b>${a.salary?` (${Math.round(o/a.salary*100)}% من الراتب)`:''}</div>`:''}
+  </div><div class="mf">${id&&ed?`<button class="btn bad" style="margin-inline-end:auto" onclick="delAgent('${id}')">حذف الموظف</button>`:''}<button class="btn" onclick="closeModal()">إلغاء</button><button class="btn pri" onclick="saveAgent('${id||''}')">حفظ</button></div>`,'m:agent')}
+function saveAgent(id){const old=id?byId(S.agents,id):null;
+  const v={name:$('#agn').value.trim(),title:$('#agt').value,role:$('#agr').value,dept:$('#agd').value,managerId:$('#agmg').value||null,mobile:normMobile($('#agm').value),email:$('#age').value.trim(),hireDate:$('#agh').value,salary:role()==='admin'?(+$('#ags').value||0):(old?.salary||0),notes:$('#agno').value.trim(),available:$('#aga').checked};
+  if(!v.name)return toast('الاسم مطلوب');if(S.agents.some(a=>a.name===v.name&&a.id!==id))return toast('يوجد موظف بنفس الاسم');
+  if(id&&old.role==='admin'&&v.role!=='admin'&&!S.agents.some(a=>a.role==='admin'&&a.id!==id))return toast('يجب أن يبقى مدير نظام واحد على الأقل');
+  if(id){if(old.name!==v.name)S.finance.forEach(f=>{if(f.party===old.name)f.party=v.name});Object.assign(old,v)}else S.agents.push({id:'a'+uid(),...v});
+  save();closeModal();render();toast('تم حفظ بيانات الموظف')}
+function delAgent(id){const a=byId(S.agents,id);const n=S.leads.filter(l=>l.agentId===id).length;const ks=kids(id);
+  if(a.role==='admin'&&!S.agents.some(x=>x.role==='admin'&&x.id!==id))return toast('لا يمكن حذف آخر مدير نظام');
+  if(!confirm(`حذف «${a.name}»؟${n?` سيصبح ${n} عميل غير مُسند.`:''}${ks.length?` التابعون له (${ks.length}) سينتقلون إلى مديره المباشر.`:''} الحركات المالية ستبقى باسمه.`))return;
+  S.leads.forEach(l=>{if(l.agentId===id)l.agentId=null});ks.forEach(k=>k.managerId=a.managerId);S.agents=S.agents.filter(x=>x.id!==id);
+  if(UI.userId===id)UI.userId=S.agents.find(x=>x.role==='admin').id;save();closeModal();render();toast('تم حذف الموظف')}
+
+function openProgram(id){const p=id?byId(S.programs,id):{name:'',bank:'',minSalary:5000,maxAmount:500000,rate:'20%'};
+  openModal(`<div class="mh">${id?'تعديل':'إضافة'} برنامج <button class="x" onclick="closeModal()">×</button></div><div class="mb">
+  <label>اسم البرنامج</label><input id="pn" value="${esc(p.name)}"><label>الجهة / البنك</label><input id="pb" value="${esc(p.bank)}">
+  <div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:0 10px"><div><label>الحد الأدنى للراتب</label><input id="pms" type="number" value="${p.minSalary}"></div><div><label>الحد الأقصى للتمويل</label><input id="pma" type="number" value="${p.maxAmount}"></div><div><label>العائد</label><input id="pr" class="ltr" value="${esc(p.rate)}"></div></div>
+  </div><div class="mf">${id?`<button class="btn bad" style="margin-inline-end:auto" onclick="delProgram('${id}')">حذف</button>`:''}<button class="btn" onclick="closeModal()">إلغاء</button><button class="btn pri" onclick="saveProgram('${id||''}')">حفظ</button></div>`,'m:program')}
+function saveProgram(id){const v={name:$('#pn').value.trim(),bank:$('#pb').value.trim(),minSalary:+$('#pms').value||0,maxAmount:+$('#pma').value||0,rate:$('#pr').value.trim()};if(!v.name)return toast('اسم البرنامج مطلوب');
+  if(id)Object.assign(byId(S.programs,id),v);else S.programs.push({id:uid(),...v});save();closeModal();render();toast('تم حفظ البرنامج')}
+function delProgram(id){const n=S.apps.filter(a=>a.programId===id).length;if(n)return toast(`لا يمكن الحذف — البرنامج مرتبط بـ ${n} طلب`);if(!confirm('حذف البرنامج؟'))return;S.programs=S.programs.filter(p=>p.id!==id);save();closeModal();render()}
+
+function openFin(type){
+  openModal(`<div class="mh">حركة جديدة <button class="x" onclick="closeModal()">×</button></div><div class="mb">
+    <label>النوع</label><select id="ft" onchange="finCats()">${Object.entries(S.lists.finTypes).map(([k,v])=>`<option value="${k}" ${k===type?'selected':''}>${esc(v)}</option>`).join('')}</select>
+    <label>البند ${role()==='admin'?`<a class="muted" style="cursor:pointer;font-size:11px" onclick="closeModal();go('lists')">(تعديل القائمة)</a>`:''}</label><select id="fc"></select>
+    <div class="g2f"><div><label>المبلغ (ج.م)</label><input id="fa" type="number" oninput="finHint()"></div><div><label>التاريخ</label><input id="fd" type="date" value="${new Date().toISOString().slice(0,10)}"></div></div>
+    <label id="fpl">الطرف</label><input id="fp" list="emps" oninput="finHint()"><datalist id="emps">${S.agents.map(a=>`<option>${esc(a.name)}`).join('')}</datalist>
+    <div id="fpi"></div>
+    <label>ملاحظات</label><input id="fn">
+  </div><div class="mf"><button class="btn" onclick="closeModal()">إلغاء</button><button class="btn pri" onclick="saveFin()">حفظ الحركة</button></div>`,'m:fin');finCats()}
+function finCats(){const t=$('#ft').value;$('#fc').innerHTML=S.lists.finCats[t].map(c=>`<option>${esc(c)}</option>`).join('');$('#fpl').textContent=(t==='advance'||t==='repay')?'الموظف *':'الطرف (اختياري)';finHint()}
+function finHint(){const t=$('#ft').value,box=$('#fpi');if(!(t==='advance'||t==='repay')){box.innerHTML='';return}
+  const a=S.agents.find(x=>x.name===$('#fp').value.trim());if(!a){box.innerHTML='';return}
+  const o=advOutstanding()[a.name]||0,amt=+$('#fa').value||0,lim=a.salary*S.settings.maxAdvancePct/100;
+  const over=t==='advance'&&o+amt>lim;
+  box.innerHTML=`<div class="note ${over?'warn':''}">الراتب: <b>${money(a.salary)}</b> · سلف قائمة: <b>${money(o)}</b>${t==='advance'?` · الحد المسموح (${S.settings.maxAdvancePct}%): <b>${money(lim)}</b>${over?'<br>⚠ هذه السلفة تتجاوز الحد المسموح':''}`:''}</div>`}
+function saveFin(){const t=$('#ft').value,amt=+$('#fa').value,p=$('#fp').value.trim();if(!amt)return toast('أدخل المبلغ');if((t==='advance'||t==='repay')&&!p)return toast('اختر الموظف');
+  S.finance.push({id:uid(),date:new Date($('#fd').value).toISOString(),type:t,category:$('#fc').value,amount:amt,party:p,note:$('#fn').value.trim()});save();closeModal();render();toast('تم تسجيل: '+FT(t))}
+
+render();
+</script>
+</body>
+</html>
